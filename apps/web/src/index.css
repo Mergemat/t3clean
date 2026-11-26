@@ -172,17 +172,19 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --step: 0.5rem;
   --type-base: 0.875rem;
   --type-ratio: 1.2;
+  --corner-scale: 0.75;
 }
 
 /* Derived values resolve where they're declared, so they're declared again on any scope that sets
    its own roots (the design lab's playground). */
 :root,
 [data-system-scope] {
-  /* Each ring is one step rounder than what it holds. Things smaller than a row get half a step. */
-  --radius-chip: calc(var(--step) / 2);
-  --radius-row: var(--step);
-  --radius-box: calc(var(--step) * 2);
-  --radius-region: calc(var(--step) * 3);
+  /* Each ring is one step rounder than what it holds, scaled by --corner-scale. Things smaller than
+     a row get half a step. */
+  --radius-chip: calc(var(--step) / 2 * var(--corner-scale));
+  --radius-row: calc(var(--step) * var(--corner-scale));
+  --radius-box: calc(var(--step) * 2 * var(--corner-scale));
+  --radius-region: calc(var(--step) * 3 * var(--corner-scale));
 
   /* Type: steps of the ratio around the base. Lines round up to half a step to keep the rhythm. */
   --type-meta: round(calc(var(--type-base) / var(--type-ratio)), 1px);

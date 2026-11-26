@@ -199,7 +199,8 @@ Settled per component in review, in order. Each one applies to every later compo
 - **Type.** `text-title`, `text-heading`, `text-body`, `text-meta`. **Ink:** `text-ink-1/2/3`.
   `text-display` (three ratio steps past the title) is for a page's one hero figure, never more
   than one per page.
-- **Roots** (`index.css`): `--step` 0.5rem (8px), `--type-base` 0.875rem (14px), `--type-ratio` 1.2.
+- **Roots** (`index.css`): `--step` 0.5rem (8px), `--type-base` 0.875rem (14px), `--type-ratio` 1.2,
+  `--corner-scale` 0.75 (every ring's corner, so 24/16/8 read 18/12/6).
 - **Levels.** Three heights, top first, like a black slab with the chat window carved in it as a
   bowl. Top: the frame (sidebar, header) and, level with it but not part of it, the floats
   (thread details, menus, popovers, dialogs, toasts, tooltips). Chat: messages, code, changed
