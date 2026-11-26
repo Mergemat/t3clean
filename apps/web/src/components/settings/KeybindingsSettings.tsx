@@ -695,7 +695,7 @@ function WhenExpressionBuilder({
           </div>
         )}
         {parseError ? (
-          <div className="level-float pointer-events-none absolute inset-0 flex items-center justify-center p-4 text-center text-meta text-destructive">
+          <div className="level-float rounded-row pointer-events-none absolute inset-0 flex items-center justify-center p-4 text-center text-meta text-destructive">
             <T>Fix the expression above to continue editing visually.</T>
           </div>
         ) : null}

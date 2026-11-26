@@ -34,7 +34,7 @@ interface ExpandedImageDialogProps {
 }
 
 const EXPANDED_MEDIA_STATE_CLASS_NAME =
-  "flex aspect-auto h-48 min-h-0 w-128 max-w-(--media-width) flex-col items-center justify-center gap-2 level-float p-6 text-center text-body text-ink-1";
+  "flex aspect-auto h-48 min-h-0 w-128 max-w-(--media-width) flex-col items-center justify-center gap-2 level-float rounded-box p-6 text-center text-body text-ink-1";
 
 function ExpandedMediaFailure({ children }: { children: ReactNode }) {
   return (
@@ -225,7 +225,7 @@ export const ExpandedImageDialog = memo(function ExpandedImageDialog({
               accessibilityDetails ? (
                 <SnapShotAccessibilityData
                   details={accessibilityDetails}
-                  className="h-160 max-h-(--media-height) w-168 max-w-(--media-width) transition-opacity duration-140 ease-out starting:opacity-0 level-float p-4 text-meta leading-5 motion-reduce:transition-none"
+                  className="h-160 max-h-(--media-height) w-168 max-w-(--media-width) transition-opacity duration-140 ease-out starting:opacity-0 level-float rounded-box p-4 text-meta leading-5 motion-reduce:transition-none"
                 />
               ) : null
             ) : item.src === null || failedImageSrc === item.src ? (

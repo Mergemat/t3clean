@@ -35,7 +35,7 @@ function Main({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       data-chat-composer-main-surface="true"
-      className={cn("level-chat group relative z-10", className)}
+      className={cn("level-chat rounded-box group relative z-10", className)}
       {...props}
     />
   );

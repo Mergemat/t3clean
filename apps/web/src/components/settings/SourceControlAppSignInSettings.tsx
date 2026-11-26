@@ -219,7 +219,7 @@ export function SourceControlAppSignInSettings({
   return (
     <div
       className={cn(
-        "level-chat overflow-hidden",
+        "level-chat rounded-box overflow-hidden",
         // A failed sign-in tints the card's own edge; it is a state, not a second look.
         state.status === "failed" && !signedIn && "border-destructive/40",
       )}

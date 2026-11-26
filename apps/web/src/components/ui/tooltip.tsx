@@ -153,7 +153,7 @@ function TooltipPopup({
         <TooltipPrimitive.Popup
           className={cn(
             "relative flex origin-(--transform-origin) text-popover-foreground text-meta transition duration-125 ease-out data-ending-style:scale-98 data-starting-style:scale-98 data-ending-style:opacity-0 data-starting-style:opacity-0 data-instant:duration-0",
-            "level-float",
+            "level-float rounded-row",
             variant === "code"
               ? "max-w-120 wrap-anywhere text-left font-mono text-meta leading-relaxed"
               : "max-w-80 wrap-anywhere whitespace-normal leading-snug",

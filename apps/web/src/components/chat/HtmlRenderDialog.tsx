@@ -59,7 +59,7 @@ export function HtmlRenderDialog(props: {
           >
             <XIcon />
           </Button>
-          <div className="level-float min-h-0 overflow-y-auto overscroll-contain p-4">
+          <div className="level-float rounded-box min-h-0 overflow-y-auto overscroll-contain p-4">
             <div ref={measureBox}>
               <div style={{ zoom, height }}>
                 <HtmlRenderDocument

@@ -124,7 +124,10 @@ function PendingLinkRequest(props: {
   };
 
   return (
-    <div data-v2-item-type={item.type} className="level-chat flex min-w-0 flex-col gap-2 p-4">
+    <div
+      data-v2-item-type={item.type}
+      className="level-chat rounded-box flex min-w-0 flex-col gap-2 p-4"
+    >
       <div className="flex min-w-0 flex-col gap-1">
         <p className="text-body font-medium text-ink-1">
           {item.url === undefined

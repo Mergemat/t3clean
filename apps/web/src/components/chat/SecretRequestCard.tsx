@@ -188,7 +188,7 @@ function PendingSecretRequestForm(props: {
   return (
     <form
       data-v2-item-type={item.type}
-      className="level-chat flex min-w-0 flex-col gap-2 p-4"
+      className="level-chat rounded-box flex min-w-0 flex-col gap-2 p-4"
       onSubmit={onSubmit}
       autoComplete="off"
       // On click, not pointerdown: the mousedown that follows a pointerdown

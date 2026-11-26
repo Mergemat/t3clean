@@ -121,7 +121,7 @@ function PendingFeedbackRequest(props: {
     <section
       data-v2-item-type={props.item.type}
       aria-label={m(TITLE)}
-      className="flex min-w-0 flex-col gap-2 level-chat p-4"
+      className="flex min-w-0 flex-col gap-2 level-chat rounded-box p-4"
     >
       <div className="flex min-w-0 flex-col gap-1">
         <h3 className="flex items-center gap-2 text-body font-medium text-ink-1">

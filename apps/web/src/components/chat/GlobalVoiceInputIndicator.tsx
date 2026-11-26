@@ -26,7 +26,7 @@ export function GlobalVoiceInputIndicator() {
 
   return (
     <div className="pointer-events-none fixed inset-x-0 top-2 z-100 flex justify-center px-4">
-      <div className="level-float pointer-events-auto flex max-w-full items-center gap-1 p-1 app-region-no-drag">
+      <div className="level-float rounded-box pointer-events-auto flex max-w-full items-center gap-1 p-1 app-region-no-drag">
         <Button
           type="button"
           size="sm"

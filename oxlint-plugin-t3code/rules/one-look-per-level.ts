@@ -1,10 +1,12 @@
 import { defineRule, type ESTree } from "@oxlint/plugins";
 
-// apps/web/DESIGN.md, Levels: a surface's background, blur, edge, shadow and corner all come from
-// its level (level-frame, level-chat, level-float), so every item on a level looks the same.
+// apps/web/DESIGN.md, Levels: a surface's background, blur, edge and shadow all come from its level
+// (level-frame, level-chat, level-float), so every item on a level looks the same. Its corner is the
+// ring of what it holds, so next to a level only a ring corner is allowed.
 const OWN_MATERIAL =
   /^(?:backdrop-.+|bg-(?:popover|card)(?:\/\d+)?|(?:inset-)?shadow-(?:2xs|xs|sm|md|lg|xl|2xl)(?:\/\d+)?)$/u;
 const LEVEL = /^level-(?:frame|chat|float)$/u;
+const RING_CORNER = /^rounded(?:-[setrblxy]{1,2})?-(?:chip|row|box|region|inherit|none)$/u;
 const PSEUDO = /^(?:before|after|\*|\*\*|\[.*\])$/u;
 
 function parseClass(token: string) {
@@ -36,8 +38,8 @@ function offenders(text: string) {
     // Next to a level, the element's own box takes nothing but the level's look; children and
     // pseudo-elements reached through a variant are their own boxes.
     if (!hasLevel || variants.some((variant) => PSEUDO.test(variant))) continue;
-    if (/^rounded(?:-|$)/u.test(utility) && utility !== "rounded-inherit")
-      found.push({ label, why: "sets a corner next to a level, which owns the corner" });
+    if (/^rounded(?:-|$)/u.test(utility) && !RING_CORNER.test(utility))
+      found.push({ label, why: "sets a corner off the rings (chip, row, box, region)" });
     else if (/^bg-/u.test(utility) && variants.length === 0)
       found.push({ label, why: "sets a background next to a level, which owns the background" });
     else if (/^border-(?!0$|[xytblrse]-0$)/u.test(utility) && variants.length === 0)
@@ -51,7 +53,7 @@ export default defineRule({
     type: "problem",
     docs: {
       description:
-        "Every surface takes its whole look (background, blur, edge, shadow, corner) from its level.",
+        "Every surface takes its paint (background, blur, edge, shadow) from its level and its corner from a ring.",
     },
   },
   create(context) {

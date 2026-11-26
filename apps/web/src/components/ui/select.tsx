@@ -141,7 +141,7 @@ function SelectPopup({
           </SelectPrimitive.ScrollUpArrow>
           <div
             className={cn(
-              "level-float relative h-full",
+              "level-float rounded-box relative h-full",
               matchTriggerWidth && "min-w-(--anchor-width)",
             )}
           >

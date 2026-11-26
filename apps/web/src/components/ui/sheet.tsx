@@ -92,7 +92,7 @@ function SheetPopup({
       <SheetViewport side={side} variant={variant}>
         <SheetPrimitive.Popup
           className={cn(
-            "level-float relative flex max-h-full min-h-0 w-full min-w-0 flex-col text-popover-foreground transition duration-200 ease-drawer will-change-transform data-ending-style:opacity-0 data-starting-style:opacity-0",
+            "level-float rounded-box relative flex max-h-full min-h-0 w-full min-w-0 flex-col text-popover-foreground transition duration-200 ease-drawer will-change-transform data-ending-style:opacity-0 data-starting-style:opacity-0",
             // A sheet against the screen edge is cut square there; the inset sheet floats clear of it.
             variant === "inset" ? "max-sm:rounded-none" : "rounded-none",
             side === "bottom" &&

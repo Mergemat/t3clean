@@ -171,7 +171,7 @@ export function ColorSaturationValuePlane({
           />
           <span
             aria-hidden
-            className="level-float pointer-events-none invisible absolute bottom-2 left-2 z-10 px-2 py-1 text-meta text-popover-foreground peer-focus-visible:visible"
+            className="level-float rounded-row pointer-events-none invisible absolute bottom-2 left-2 z-10 px-2 py-1 text-meta text-popover-foreground peer-focus-visible:visible"
           >
             {axisValueText}
           </span>

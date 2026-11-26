@@ -315,7 +315,7 @@ function CodexArtifactTemplateCard(props: {
       aria-label={gt("{name} template", { name: props.template.displayName })}
       dir={textDirection(props.template.displayName)}
       data-chat-markdown-artifact-template
-      className="level-chat my-2 flex w-full min-w-0 items-center gap-2 px-2 py-2 text-ink-1"
+      className="level-chat rounded-box my-2 flex w-full min-w-0 items-center gap-2 px-2 py-2 text-ink-1"
       data-artifact-kind={props.template.artifactKind}
       data-markdown-copy={`${props.template.displayName} (${presentationLabel})\n\n`}
       data-skill-name={props.template.skillName}

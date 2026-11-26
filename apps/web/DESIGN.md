@@ -50,13 +50,15 @@ Settled per component in review, in order. Each one applies to every later compo
    0.09em (about 1px), so the line keeps one baseline and the lowercase letters sit on the chip's
    centre. A part that always sits beside text carries it itself (`ProjectFavicon` does).
 
-3. **Cards and nesting.** Corners only come from the rings (24, 16, 8), each one step inside the
-   last, so an inner corner is the outer corner less a step. Gaps are counted from the outer edge,
-   so a 1px border sits inside the gap and never produces an off-step corner. The chat window
-   (pane) is a region, 24, so the rings run whole inside it: the thread details card one step in is
-   a box, 16, and its rows one step inside that are 8. (At 16 the pane had room for one ring, so a
-   padded card could not sit in its corner.) A card is a box, 16, with its rows one step in on
-   every side.
+3. **Cards and nesting.** Corners only come from the rings (region, box, row), each one step
+   inside the last, so an inner corner is the outer corner less a step. A surface's ring is what it
+   holds, never its level: a thing that holds rows is a box; a row, and anything that stands for
+   one (a hover preview, a tooltip, a label, a dragged row), is a row. Gaps are counted from the
+   outer edge, so a 1px border sits inside the gap and never produces an off-step corner. The chat
+   window (pane) is a region, so the rings run whole inside it: the thread details card one step in
+   is a box, and its rows one step inside that are rows. (With the pane a box there was room for
+   one ring, so a padded card could not sit in its corner.) A card is a box with its rows one step
+   in on every side.
    It owns that inset and spaces its groups one step apart; the sections inside add no padding of
    their own. Rows are one make: a row's label is `text-body` at normal weight wherever the row
    appears (menus, sidebar, cards), and `text-meta` is only for what is secondary inside it (a
@@ -75,12 +77,12 @@ Settled per component in review, in order. Each one applies to every later compo
    Its rows are shadcn's: 32 tall, body text (14), 16px icons, at every window size, in every
    menu part (menus, selects, comboboxes, the context menu). A checkbox row keeps its check's
    column when unchecked, so every label starts on one edge. A
-   hover preview is an extension of its row: the row's corner (`corner="row"`), its top edge and
+   hover preview is an extension of its row: the row's corner (`rounded-row`), its top edge and
    its text line, and only what the row doesn't already show.
 
 6. **Pane bars.** Every bar of controls inside a pane is the one `pane-bar` part: its end
-   controls sit in the pane's corners, so it insets them by the pane's corner less theirs (24 − 8
-   = 16) on every side and meets the content with that space, no line. It holds only what the tab doesn't: the side chat's bar
+   controls sit in the pane's corners, so it insets them by the pane's corner less theirs (two
+   steps) on every side and meets the content with that space, no line. It holds only what the tab doesn't: the side chat's bar
    is Bring back (`sm`) and Delete (`icon-sm`); its title and close are the tab's.
 
 7. **Model picker.** Built like a menu with the provider strip beside it, not like a small app.
@@ -134,7 +136,7 @@ Settled per component in review, in order. Each one applies to every later compo
     form of the parts at one height (32), each line edge to edge; the row stays in view and
     updates, so the float never repeats it.
 
-12. **Every modal is one make.** A dialog is a float (16): what it holds (rows, fields, buttons)
+12. **Every modal is one make.** A dialog is a float, a box: what it holds (rows, fields, buttons)
     sits one step in (8), text sits on its rows' text edge (16), and the footer is the actions in
     the corner, no band. Three widths: `sm` a question, `md` a form, `lg` content to read. The
     title is `text-heading`, left-aligned, the same in alerts. A form is fields from `ui/field`:
@@ -188,8 +190,9 @@ Settled per component in review, in order. Each one applies to every later compo
 
 ## Mechanics
 
-- **Nest.** Rings build every inset and corner: `nest-region` (24), `nest-box` (16), `nest-row`
-  (8), `nest-text`. Each insets what it holds by one step (8) and is one step rounder.
+- **Nest.** Rings build every inset and corner: `nest-region`, `nest-box`, `nest-row`,
+  `nest-text` (or `rounded-region/box/row/chip` where the inset is the content's own). Each insets
+  what it holds by one step and is one step rounder.
 - **Space.** Rows in a list sit half a step apart (`gap-1`), so a hovered row beside a selected one
   stays two shapes; related things one step apart (`gap-2`); separate things three (`gap-6`).
   Space is the only separator: no dots between items in a line, no rules between parts. Items in
@@ -199,15 +202,17 @@ Settled per component in review, in order. Each one applies to every later compo
 - **Type.** `text-title`, `text-heading`, `text-body`, `text-meta`. **Ink:** `text-ink-1/2/3`.
   `text-display` (three ratio steps past the title) is for a page's one hero figure, never more
   than one per page.
-- **Roots** (`index.css`): `--step` 0.5rem (8px), `--type-base` 0.875rem (14px), `--type-ratio` 1.2,
-  `--corner-scale` 0.75 (every ring's corner, so 24/16/8 read 18/12/6).
+- **Roots** (`index.css`): `--step` 0.5rem (8px), `--corner` 0.375rem (6px, a row's corner; a box
+  is one step rounder, a region two, a chip half a row), `--type-base` 0.875rem (14px),
+  `--type-ratio` 1.2.
 - **Levels.** Three heights, top first, like a black slab with the chat window carved in it as a
   bowl. Top: the frame (sidebar, header) and, level with it but not part of it, the floats
   (thread details, menus, popovers, dialogs, toasts, tooltips). Chat: messages, code, changed
   files, cards and the composer, a little below the top, no shadow. Sky: the bottom of the bowl.
-  Every item on a level looks the same: its background, blur, edge, shadow and corner all come
-  from `level-frame`, `level-chat` or `level-float`, and it sets none of them itself
-  (`t3code/one-look-per-level`). A corner in the OS window's corner follows the OS curve
+  Every item on a level is painted the same: its background, blur, edge and shadow all come from
+  `level-frame`, `level-chat` or `level-float`, and it sets none of them itself
+  (`t3code/one-look-per-level`). A level has no corner: the surface states its ring beside it
+  (`level-float rounded-box`), so a preview and its row share one. A corner in the OS window's corner follows the OS curve
   (`--window-corner`).
 - **Enforcement.** `pnpm tokens` moves classes onto the grid and `pnpm lint` fails while anything
   is off; `shadcn/no-arbitrary-values` bans raw values. Option+Shift+G (dev) draws the grid and

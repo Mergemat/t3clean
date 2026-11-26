@@ -21,7 +21,15 @@ describe("t3code/one-look-per-level", () => {
 
   rule.invalid("reports a scale shadow", `const row = "shadow-lg";`);
 
-  rule.invalid("reports a corner set next to a level", `const card = "level-chat rounded-row";`);
+  rule.valid(
+    "allows a ring corner next to a level",
+    `const preview = "level-float rounded-row"; const drawer = "level-chat rounded-box rounded-b-none";`,
+  );
+
+  rule.invalid(
+    "reports an off-ring corner next to a level",
+    `const card = "level-chat rounded-lg";`,
+  );
 
   rule.invalid(
     "reports an edge set next to a level",

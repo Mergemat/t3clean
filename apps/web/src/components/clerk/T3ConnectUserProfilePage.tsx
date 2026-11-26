@@ -83,7 +83,7 @@ function T3ConnectEnvironmentRow(props: {
         <CollapsiblePanel>
           <div className="pt-2">
             <div
-              className="level-chat px-4 py-4"
+              className="level-chat rounded-box px-4 py-4"
               role="group"
               aria-label={gt("Confirm deregistration of {environment}", {
                 environment: environment.label,

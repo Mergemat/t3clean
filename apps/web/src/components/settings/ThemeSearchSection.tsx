@@ -439,7 +439,7 @@ export function ThemeSearchSection({
               const action = isInstalled ? gt("Update") : gt("Install");
               return (
                 <article
-                  className="level-chat group flex min-w-0 flex-col gap-2 p-2"
+                  className="level-chat rounded-box group flex min-w-0 flex-col gap-2 p-2"
                   key={extension.id}
                 >
                   <div className="flex min-w-0 gap-2">

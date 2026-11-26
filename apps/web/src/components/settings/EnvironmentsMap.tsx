@@ -1051,7 +1051,7 @@ function FleetCanvas({
       {/* Below the canvas, not over it: nothing on the map can end up under the controls. */}
       <div className="flex items-center justify-between gap-2 bg-background/50 px-4 py-1">
         <FleetLegend twoWay={fleetTwoWayLinks(graph).size > 0} />
-        <div className="flex shrink-0 items-center gap-1 level-float p-1">
+        <div className="flex shrink-0 items-center gap-1 level-float rounded-box p-1">
           <Button
             size="icon-xs"
             variant="ghost"
@@ -2273,7 +2273,7 @@ function DragHint({ x, y, children }: { x: number; y: number; children: ReactNod
     <p
       role="status"
       style={{ left: x + 14, top: y + 14 }}
-      className="pointer-events-none absolute z-10 level-float px-2 py-1 text-meta whitespace-nowrap text-ink-1"
+      className="pointer-events-none absolute z-10 level-float rounded-row px-2 py-1 text-meta whitespace-nowrap text-ink-1"
     >
       {children}
     </p>

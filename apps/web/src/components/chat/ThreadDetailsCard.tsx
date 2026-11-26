@@ -117,7 +117,7 @@ export function ThreadDetailsCard({
   const card = (
     <div
       className={cn(
-        "level-float isolate contain-paint grid max-h-full grid-rows-1 overflow-hidden",
+        "level-float rounded-box isolate contain-paint grid max-h-full grid-rows-1 overflow-hidden",
         mode === "popover" && "max-h-(--available-height)",
       )}
       style={placement ? { maxHeight: height } : undefined}

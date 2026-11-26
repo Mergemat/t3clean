@@ -1032,12 +1032,11 @@ const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThreadRowP
     }
   };
 
-  // A row being dragged leaves the sidebar and floats over it, so it takes the float's whole look
-  // instead of the row's corner and fills.
+  // A row being dragged leaves the sidebar and floats over it: the float's paint, still a row.
   const rowSurfaceClassName = cn(
     "group/sidebar-row relative w-full cursor-pointer overflow-hidden text-left outline-none select-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
     props.sortable?.isDragging
-      ? "level-float text-sidebar-foreground opacity-100"
+      ? "level-float rounded-row text-sidebar-foreground opacity-100"
       : cn(
           "rounded-row",
           variantAction === "unsettle" &&

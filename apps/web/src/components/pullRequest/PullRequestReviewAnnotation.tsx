@@ -43,7 +43,7 @@ import {
 } from "./PullRequestMarkdownTextarea";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
-const CARD_CLASS = "level-chat mx-2 my-2 p-2 text-body";
+const CARD_CLASS = "level-chat rounded-box mx-2 my-2 p-2 text-body";
 
 function submitKeys(input: {
   readonly value: string;

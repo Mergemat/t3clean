@@ -72,7 +72,8 @@ export function DeviceDuoControls(props: {
       {glyph}
     </SharedTooltipTrigger>
   );
-  const group = "level-float pointer-events-auto flex shrink-0 flex-col items-center gap-1 p-2";
+  const group =
+    "level-float rounded-box pointer-events-auto flex shrink-0 flex-col items-center gap-1 p-2";
   return (
     <div aria-label={gt("iPhone Duo stands")} className="flex flex-col items-center gap-2">
       <div role="group" aria-label={gt("Fold shape")} className={group}>

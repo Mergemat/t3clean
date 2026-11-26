@@ -20,7 +20,7 @@ const inputGroupVariants = cva(
         default:
           "rounded-row border border-transparent bg-tint-1 before:pointer-events-none before:absolute before:inset-0 before:rounded-inherit",
         popover:
-          "level-float has-[input:focus-visible,textarea:focus-visible]:ring-0 has-[input:focus-visible,textarea:focus-visible]:border-foreground/18",
+          "level-float rounded-row has-[input:focus-visible,textarea:focus-visible]:ring-0 has-[input:focus-visible,textarea:focus-visible]:border-foreground/18",
         ghost:
           "rounded-row border border-transparent bg-transparent hover:bg-tint-1 has-[input:focus-visible,textarea:focus-visible]:bg-tint-1",
       },

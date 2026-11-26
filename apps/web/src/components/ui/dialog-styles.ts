@@ -7,7 +7,7 @@ const DIALOG_MEDIA_BACKDROP_CLASS = `${DIALOG_BACKDROP_BASE_CLASS} bg-black/75`;
 const DIALOG_POPUP_BASE_CLASS =
   "relative flex min-h-0 w-full min-w-0 flex-col outline-none data-nested-dialog-open:-translate-y-5 data-nested-dialog-open:scale-90 data-nested-dialog-open:opacity-90 transition duration-200 ease-out will-change-transform data-nested:data-ending-style:translate-y-8 data-nested:data-starting-style:translate-y-8 data-nested-dialog-open:origin-top data-ending-style:scale-98 data-starting-style:scale-98 data-ending-style:opacity-0 data-starting-style:opacity-0 app-region-no-drag";
 
-const DIALOG_POPUP_CLASS = `level-float ${DIALOG_POPUP_BASE_CLASS}`;
+const DIALOG_POPUP_CLASS = `level-float rounded-box ${DIALOG_POPUP_BASE_CLASS}`;
 const DIALOG_MEDIA_POPUP_CLASS = `${DIALOG_POPUP_BASE_CLASS} max-h-9/10 w-auto max-w-9/10 overflow-visible rounded-none border border-transparent bg-transparent p-0 shadow-none`;
 
 /** Every dialog is one of three widths: a question, a form, or content to read. */

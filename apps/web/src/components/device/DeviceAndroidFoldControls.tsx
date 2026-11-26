@@ -77,7 +77,7 @@ export function DeviceAndroidFoldControls(props: {
 
   return (
     <div aria-label={gt("Android fold controls")} className="flex flex-col items-center gap-2">
-      <div className="level-float pointer-events-auto flex shrink-0 flex-col items-center gap-1 p-2">
+      <div className="level-float rounded-box pointer-events-auto flex shrink-0 flex-col items-center gap-1 p-2">
         <SharedTooltipTrigger
           render={
             <Button

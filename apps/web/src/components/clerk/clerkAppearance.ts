@@ -30,7 +30,7 @@ export const clerkAppearance = {
   },
   elements: {
     modalBackdrop: "dialog-backdrop z-50",
-    cardBox: "level-float",
+    cardBox: "level-float rounded-box",
     card: "border-0 bg-transparent shadow-none",
     footer: "bg-transparent bg-none",
     header: "items-start text-start",

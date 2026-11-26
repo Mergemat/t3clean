@@ -1181,7 +1181,7 @@ export function ThemeEditorPanel({
     <div
       aria-label={isEditing ? gt("Edit theme") : gt("Create theme")}
       className={cn(
-        "level-float fixed z-110 flex max-h-168 w-104 max-w-(--viewport-inset) flex-col overflow-hidden text-popover-foreground",
+        "level-float rounded-box fixed z-110 flex max-h-168 w-104 max-w-(--viewport-inset) flex-col overflow-hidden text-popover-foreground",
         position === null && "bottom-4 right-4",
         isMinimized && "max-h-none",
       )}

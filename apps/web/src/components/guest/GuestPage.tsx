@@ -643,7 +643,7 @@ function GuestComposer({
   };
   return (
     <form
-      className="level-chat flex flex-col gap-2 px-4 pt-2 pb-2"
+      className="level-chat rounded-box flex flex-col gap-2 px-4 pt-2 pb-2"
       onSubmit={(event) => {
         event.preventDefault();
         void send();
