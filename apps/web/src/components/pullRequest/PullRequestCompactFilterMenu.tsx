@@ -3,11 +3,11 @@ import type { ReactNode } from "react";
 
 import { SidebarHeaderIconButton } from "../sidebar/SidebarThreadHeader";
 import { Menu, MenuPopup, MenuRadioGroup, MenuRadioItem, MenuTrigger } from "../ui/menu";
-import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import {
   PullRequestFilterOptionIcon,
   type PullRequestFilterOption,
 } from "./PullRequestListFilters";
+import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
 /** A sidebar list's one-choice menu (sort, tracker): an icon in the list's header row. */
 export function PullRequestCompactFilterMenu<Value extends string>({
@@ -56,10 +56,12 @@ export function PullRequestCompactFilterMenu<Value extends string>({
             return option.unavailable === undefined ? (
               item
             ) : (
-              <Tooltip key={option.value}>
-                <TooltipTrigger render={item} />
-                <TooltipPopup side="right">{option.unavailable}</TooltipPopup>
-              </Tooltip>
+              <SharedTooltipTrigger
+                key={option.value}
+                render={item}
+                label={option.unavailable}
+                side="right"
+              />
             );
           })}
         </MenuRadioGroup>

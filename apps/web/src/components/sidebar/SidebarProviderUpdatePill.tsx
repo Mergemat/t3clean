@@ -12,7 +12,7 @@ import {
   getProviderUpdateSidebarPillView,
   type ProviderUpdateSidebarPillView,
 } from "../ProviderUpdateLaunchNotification.logic";
-import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
+import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
 // Matches the pill's `duration-180` class.
 const PROVIDER_UPDATE_PILL_EXIT_MS = 180;
@@ -54,7 +54,7 @@ export function SidebarProviderUpdatePill() {
   const [renderedView, setRenderedView] = useState<ProviderUpdateSidebarPillView | null>(null);
   const [pendingView, setPendingView] = useState<ProviderUpdateSidebarPillView | null>(null);
   const [exitingKey, setExitingKey] = useState<string | null>(null);
-  const [dismissAfterExitKey, setDismissAfterExitKey] = useState<string | null>(null);
+  const [dismissAfterExitKeys, setDismissAfterExitKeys] = useState<ReadonlyArray<string>>([]);
   const [visibleAfterIso, setVisibleAfterIso] = useState<string | undefined>();
   const effectiveVisibleAfterIso = visibleAfterIso ?? latestProviderCheckedAt(providers);
   const view = getProviderUpdateSidebarPillView(
@@ -86,14 +86,14 @@ export function SidebarProviderUpdatePill() {
   const startExit = (
     key: string,
     nextView: ProviderUpdateSidebarPillView | null,
-    dismissKey?: string,
+    dismissKeys: ReadonlyArray<string> = [],
   ) => {
     if (exitingKey === key) {
       return;
     }
     setPendingView(nextView);
     setExitingKey(key);
-    setDismissAfterExitKey(dismissKey ?? null);
+    setDismissAfterExitKeys(dismissKeys);
   };
 
   if (exitingKey === null) {
@@ -108,16 +108,18 @@ export function SidebarProviderUpdatePill() {
     }
   }
 
-  const exitAfterVisible = useEffectEvent((key: string) => startExit(key, null, key));
+  const exitAfterVisible = useEffectEvent((key: string) =>
+    startExit(key, null, displayedView?.dismissKeys),
+  );
 
   const finishExit = useEffectEvent(() => {
-    if (dismissAfterExitKey !== null) {
-      setDismissedKeys((previous) => new Set(previous).add(dismissAfterExitKey));
+    if (dismissAfterExitKeys.length > 0) {
+      setDismissedKeys((previous) => new Set([...previous, ...dismissAfterExitKeys]));
     }
     setRenderedView(pendingView);
     setPendingView(null);
     setExitingKey(null);
-    setDismissAfterExitKey(null);
+    setDismissAfterExitKeys([]);
   });
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- fallback timer that finishes the exit if the CSS transition never ends
@@ -172,50 +174,48 @@ export function SidebarProviderUpdatePill() {
         />
       ) : null}
       <div className="pointer-events-none absolute inset-0 rounded-row transition-colors" />
-      <Tooltip>
-        <TooltipTrigger
+      <SharedTooltipTrigger
+        render={
+          <button
+            type="button"
+            aria-label={displayedView.description}
+            data-provider-update-main
+            className="relative z-1 flex min-w-0 flex-1 items-center gap-2 px-2 py-2 text-left"
+            onClick={openProviderSettings}
+          >
+            {displayedView.tone === "loading" ? (
+              <Spinner size="sm" className="shrink-0" />
+            ) : displayedView.tone === "success" ? (
+              <CircleCheckIcon className="size-4 shrink-0" />
+            ) : displayedView.tone === "error" ? (
+              <TriangleAlertIcon className="size-4 shrink-0" />
+            ) : (
+              <DownloadIcon className="size-4 shrink-0" />
+            )}
+            <span className="min-w-0 wrap-break-word">{displayedView.title}</span>
+          </button>
+        }
+        label={displayedView.description}
+      />
+      {displayedView.dismissible && (
+        <SharedTooltipTrigger
           render={
-            <button
-              type="button"
-              aria-label={displayedView.description}
-              data-provider-update-main
-              className="relative z-1 flex min-w-0 flex-1 items-center gap-2 px-2 py-2 text-left"
-              onClick={openProviderSettings}
+            <Button
+              size="icon-xs"
+              variant="ghost-muted"
+              aria-label={gt("Dismiss provider update notice")}
+              className="z-1 mr-1"
+              onClick={() => startExit(displayedView.key, null, displayedView.dismissKeys)}
             >
-              {displayedView.tone === "loading" ? (
-                <Spinner size="sm" className="shrink-0" />
-              ) : displayedView.tone === "success" ? (
-                <CircleCheckIcon className="size-4 shrink-0" />
-              ) : displayedView.tone === "error" ? (
-                <TriangleAlertIcon className="size-4 shrink-0" />
-              ) : (
-                <DownloadIcon className="size-4 shrink-0" />
-              )}
-              <span className="min-w-0 wrap-break-word">{displayedView.title}</span>
-            </button>
+              <XIcon />
+            </Button>
+          }
+          label={
+            <>
+              <T>Dismiss until provider status changes</T>
+            </>
           }
         />
-        <TooltipPopup side="top">{displayedView.description}</TooltipPopup>
-      </Tooltip>
-      {displayedView.dismissible && (
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              <Button
-                size="icon-xs"
-                variant="ghost-muted"
-                aria-label={gt("Dismiss provider update notice")}
-                className="z-1 mr-1"
-                onClick={() => startExit(displayedView.key, null, displayedView.key)}
-              >
-                <XIcon />
-              </Button>
-            }
-          />
-          <TooltipPopup side="top">
-            <T>Dismiss until provider status changes</T>
-          </TooltipPopup>
-        </Tooltip>
       )}
     </div>
   );

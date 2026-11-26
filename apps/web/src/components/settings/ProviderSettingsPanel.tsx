@@ -94,7 +94,7 @@ import {
 } from "../ui/empty";
 import { ScrollArea } from "../ui/scroll-area";
 import { Toggle, ToggleGroup } from "../ui/toggle-group";
-import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
+import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import { AddProviderInstanceDialog } from "./AddProviderInstanceDialog";
 import { useManagedPolicy } from "~/state/managedPolicy";
@@ -413,32 +413,33 @@ function ProviderSettingsPanelContent(target: ProviderSettingsTarget) {
             const detail = providerEnvironmentDetail(environment, m);
             const statusText = connectionStatusTitle(environment.connection, m);
             return (
-              <Tooltip key={environment.environmentId}>
-                <TooltipTrigger
-                  render={
-                    <Toggle value={environment.environmentId}>
-                      <EnvironmentMachineIcon
-                        kind={machine}
-                        className="size-4 shrink-0"
-                        aria-hidden
+              <SharedTooltipTrigger
+                key={environment.environmentId}
+                render={
+                  <Toggle value={environment.environmentId}>
+                    <EnvironmentMachineIcon
+                      kind={machine}
+                      className="size-4 shrink-0"
+                      aria-hidden
+                    />
+                    <span className="max-w-40 truncate">{environment.label}</span>
+                    {environment.connection.phase !== "connected" ? (
+                      <ConnectionStatusDot
+                        dotClassName={connectionPhaseDotClassName(environment.connection.phase)}
+                        pingClassName={connectionPhasePingClassName(environment.connection.phase)}
                       />
-                      <span className="max-w-40 truncate">{environment.label}</span>
-                      {environment.connection.phase !== "connected" ? (
-                        <ConnectionStatusDot
-                          dotClassName={connectionPhaseDotClassName(environment.connection.phase)}
-                          pingClassName={connectionPhasePingClassName(environment.connection.phase)}
-                        />
-                      ) : null}
-                      <span className="sr-only">
-                        {detail}, {statusText}
-                      </span>
-                    </Toggle>
-                  }
-                />
-                <TooltipPopup side="top">
-                  {detail} · {statusText}
-                </TooltipPopup>
-              </Tooltip>
+                    ) : null}
+                    <span className="sr-only">
+                      {detail}, {statusText}
+                    </span>
+                  </Toggle>
+                }
+                label={
+                  <>
+                    {detail} · {statusText}
+                  </>
+                }
+              />
             );
           })}
         </ToggleGroup>
@@ -1042,48 +1043,48 @@ export function EnvironmentProviderSettings({
           <div className="sticky top-2 flex shrink-0 flex-col gap-1">
             {rows.map((row) => renderProviderInstance(row, "list"))}
             {canAddProvider ? (
-              <Tooltip>
-                <TooltipTrigger
-                  render={
-                    <Button
-                      size="icon-sm"
-                      variant="ghost-muted"
-                      onClick={() => setIsAddInstanceDialogOpen(true)}
-                      aria-label={gt("Add provider")}
-                    >
-                      <PlusIcon />
-                    </Button>
-                  }
-                />
-                <TooltipPopup side="right">
-                  <T>Add provider</T>
-                </TooltipPopup>
-              </Tooltip>
-            ) : null}
-            {/* Refreshes the strip's status dots, so it lives with them. */}
-            <Tooltip>
-              <TooltipTrigger
+              <SharedTooltipTrigger
                 render={
                   <Button
                     size="icon-sm"
                     variant="ghost-muted"
-                    disabled={isRefreshingProviders || !canRefreshProviders}
-                    aria-busy={isRefreshingProviders}
-                    onClick={() => void refreshProviders()}
-                    aria-label={gt("Refresh provider status")}
+                    onClick={() => setIsAddInstanceDialogOpen(true)}
+                    aria-label={gt("Add provider")}
                   >
-                    <RefreshIcon refreshing={isRefreshingProviders} />
+                    <PlusIcon />
                   </Button>
                 }
+                label={
+                  <>
+                    <T>Add provider</T>
+                  </>
+                }
+                side="right"
               />
-              <TooltipPopup side="right">
-                {isRefreshingProviders ? (
+            ) : null}
+            {/* Refreshes the strip's status dots, so it lives with them. */}
+            <SharedTooltipTrigger
+              render={
+                <Button
+                  size="icon-sm"
+                  variant="ghost-muted"
+                  disabled={isRefreshingProviders || !canRefreshProviders}
+                  aria-busy={isRefreshingProviders}
+                  onClick={() => void refreshProviders()}
+                  aria-label={gt("Refresh provider status")}
+                >
+                  <RefreshIcon refreshing={isRefreshingProviders} />
+                </Button>
+              }
+              label={
+                isRefreshingProviders ? (
                   gt("Refreshing providers")
                 ) : (
                   <ProviderLastChecked environmentId={environmentId} />
-                )}
-              </TooltipPopup>
-            </Tooltip>
+                )
+              }
+              side="right"
+            />
           </div>
 
           <div data-provider-detail className="flex min-w-0 flex-1 flex-col gap-6">

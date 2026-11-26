@@ -51,7 +51,7 @@ import { ManagedControl, ManagedNotice } from "../ManagedPolicy";
 import { managedInstanceLocks, useManagedPolicy } from "../../state/managedPolicy";
 import { disallowedProviderMessage, isManagedDriverAllowed } from "@t3tools/contracts";
 import { stackedThreadToast, toastManager } from "../ui/toast";
-import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
+import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import type {
   ProviderClientDefinition,
   ProviderEnvironmentField,
@@ -97,12 +97,7 @@ function ProviderStatusDiagnostic({
   children: ReactElement;
 }) {
   if (!detail) return children;
-  return (
-    <Tooltip>
-      <TooltipTrigger render={children} />
-      <TooltipPopup side="top">{detail}</TooltipPopup>
-    </Tooltip>
-  );
+  return <SharedTooltipTrigger render={children} label={detail} />;
 }
 
 const ENVIRONMENT_VARIABLE_NAME_PLACEHOLDER = "VARIABLE_NAME";
@@ -504,40 +499,36 @@ export function ProviderEnvironmentSection(props: {
             );
             const sensitiveToggle =
               typeof variable.value === "string" ? (
-                <Tooltip>
-                  <TooltipTrigger
-                    render={
-                      <Button
-                        type="button"
-                        size="icon-xs"
-                        variant="ghost-muted"
-                        disabled={variable.valueRedacted === true}
-                        onClick={() => {
-                          const sensitive = !variable.sensitive;
-                          updateVariable(variable.id, {
-                            sensitive,
-                            ...(sensitive && variable.valueRedacted === undefined
-                              ? {}
-                              : { valueRedacted: sensitive ? variable.valueRedacted : false }),
-                          });
-                        }}
-                        aria-pressed={variable.sensitive}
-                        aria-label={gt("Mark environment variable {name} as sensitive", {
-                          name: variable.name || index + 1,
-                        })}
-                      >
-                        {variable.sensitive ? (
-                          <LockIcon className="size-3" />
-                        ) : (
-                          <LockOpenIcon className="size-3" />
-                        )}
-                      </Button>
-                    }
-                  />
-                  <TooltipPopup side="top">
-                    {variable.sensitive ? gt("Sensitive, stored separately") : gt("Plain text")}
-                  </TooltipPopup>
-                </Tooltip>
+                <SharedTooltipTrigger
+                  render={
+                    <Button
+                      type="button"
+                      size="icon-xs"
+                      variant="ghost-muted"
+                      disabled={variable.valueRedacted === true}
+                      onClick={() => {
+                        const sensitive = !variable.sensitive;
+                        updateVariable(variable.id, {
+                          sensitive,
+                          ...(sensitive && variable.valueRedacted === undefined
+                            ? {}
+                            : { valueRedacted: sensitive ? variable.valueRedacted : false }),
+                        });
+                      }}
+                      aria-pressed={variable.sensitive}
+                      aria-label={gt("Mark environment variable {name} as sensitive", {
+                        name: variable.name || index + 1,
+                      })}
+                    >
+                      {variable.sensitive ? (
+                        <LockIcon className="size-3" />
+                      ) : (
+                        <LockOpenIcon className="size-3" />
+                      )}
+                    </Button>
+                  }
+                  label={variable.sensitive ? gt("Sensitive, stored separately") : gt("Plain text")}
+                />
               ) : null;
             const layout = (source: ReactNode, value: ReactNode) => (
               <div className="flex min-w-0 flex-col gap-2 rounded-row border p-2">
@@ -635,26 +626,26 @@ function ProjectOverrideInheritance({
   ];
   return (
     <Popover>
-      <Tooltip>
-        <TooltipTrigger
-          render={
-            <PopoverTrigger
-              render={
-                <Button
-                  size="icon-xs"
-                  variant="ghost-muted"
-                  aria-label={gt("Overridden for this project. Show where this value comes from")}
-                />
-              }
-            />
-          }
-        >
-          <LayersIcon className="size-3 text-primary" />
-        </TooltipTrigger>
-        <TooltipPopup side="top">
-          <T>Overridden for this project</T>
-        </TooltipPopup>
-      </Tooltip>
+      <SharedTooltipTrigger
+        render={
+          <PopoverTrigger
+            render={
+              <Button
+                size="icon-xs"
+                variant="ghost-muted"
+                aria-label={gt("Overridden for this project. Show where this value comes from")}
+              />
+            }
+          />
+        }
+        label={
+          <>
+            <T>Overridden for this project</T>
+          </>
+        }
+      >
+        <LayersIcon className="size-3 text-primary" />
+      </SharedTooltipTrigger>
       <PopoverPopup align="end" width="md" padding="none">
         <ol role="list" className="px-2 py-2 text-body">
           {layers.map((layer) => (
@@ -1053,39 +1044,35 @@ export function ProviderInstanceCard({
     );
   const versionAdvisoryNode = versionAdvisory ? (
     <Popover>
-      <Tooltip>
-        <TooltipTrigger
-          render={
-            <PopoverTrigger
-              render={
-                <Button
-                  type="button"
-                  size="icon-xs"
-                  variant="ghost-muted"
-                  className={mode === "list" ? "pointer-events-auto relative shrink-0" : undefined}
-                  aria-label={gt("{status}, view details", {
-                    status: updateProgress ? gt("Updating") : versionAdvisory.title,
-                  })}
-                >
-                  {updateProgress ? (
-                    <Spinner tone="muted" {...(mode === "list" ? { size: "sm" as const } : {})} />
-                  ) : (
-                    <VersionAdvisoryIcon
-                      className={cn(
-                        mode === "list" && "size-4",
-                        hasCompatibilityWarning && "text-warning",
-                      )}
-                    />
-                  )}
-                </Button>
-              }
-            />
-          }
-        />
-        <TooltipPopup side="top">
-          {updateProgress ? gt("Updating") : versionAdvisory.title}
-        </TooltipPopup>
-      </Tooltip>
+      <SharedTooltipTrigger
+        render={
+          <PopoverTrigger
+            render={
+              <Button
+                type="button"
+                size="icon-xs"
+                variant="ghost-muted"
+                className={mode === "list" ? "pointer-events-auto relative shrink-0" : undefined}
+                aria-label={gt("{status}, view details", {
+                  status: updateProgress ? gt("Updating") : versionAdvisory.title,
+                })}
+              >
+                {updateProgress ? (
+                  <Spinner tone="muted" {...(mode === "list" ? { size: "sm" as const } : {})} />
+                ) : (
+                  <VersionAdvisoryIcon
+                    className={cn(
+                      mode === "list" && "size-4",
+                      hasCompatibilityWarning && "text-warning",
+                    )}
+                  />
+                )}
+              </Button>
+            }
+          />
+        }
+        label={updateProgress ? gt("Updating") : versionAdvisory.title}
+      />
       <PopoverPopup side="bottom" align="end" width="md" aria-label={versionAdvisory.title}>
         <div className="grid min-w-0 gap-2">
           <div className="grid">
@@ -1141,25 +1128,25 @@ export function ProviderInstanceCard({
               <code className="min-w-0 flex-1 truncate font-mono text-meta text-ink-1">
                 {updateCommand}
               </code>
-              <Tooltip>
-                <TooltipTrigger
-                  render={
-                    <Button
-                      type="button"
-                      size="icon-xs"
-                      variant="ghost-muted"
-                      className="shrink-0"
-                      onClick={() => copyToClipboard(updateCommand, { providerName: displayName })}
-                      aria-label={gt("Copy update command")}
-                    >
-                      <CopyIcon className="size-3" />
-                    </Button>
-                  }
-                />
-                <TooltipPopup side="top">
-                  <T>Copy command</T>
-                </TooltipPopup>
-              </Tooltip>
+              <SharedTooltipTrigger
+                render={
+                  <Button
+                    type="button"
+                    size="icon-xs"
+                    variant="ghost-muted"
+                    className="shrink-0"
+                    onClick={() => copyToClipboard(updateCommand, { providerName: displayName })}
+                    aria-label={gt("Copy update command")}
+                  >
+                    <CopyIcon className="size-3" />
+                  </Button>
+                }
+                label={
+                  <>
+                    <T>Copy command</T>
+                  </>
+                }
+              />
             </div>
           ) : null}
         </div>
@@ -1199,34 +1186,35 @@ export function ProviderInstanceCard({
   if (mode === "list") {
     // The model picker's provider strip: the icon, a dot for on or off, filled when selected.
     return (
-      <Tooltip>
-        <TooltipTrigger
-          render={
-            <button
-              type="button"
-              className="relative isolate flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-row transition-colors outline-none hover:bg-foreground/9 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring aria-pressed:bg-foreground/8"
-              onClick={onSelect}
-              aria-label={gt("Select {provider}", { provider: displayName })}
-              aria-pressed={selected}
-            />
-          }
-        >
-          {titleIconNode}
-          <span
-            aria-hidden
-            className={cn(
-              "absolute right-1 bottom-1 size-2 rounded-full ring-2 ring-background",
-              enabled ? "bg-success" : "bg-ink-3",
-            )}
+      <SharedTooltipTrigger
+        render={
+          <button
+            type="button"
+            className="relative isolate flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-row transition-colors outline-none hover:bg-foreground/9 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring aria-pressed:bg-foreground/8"
+            onClick={onSelect}
+            aria-label={gt("Select {provider}", { provider: displayName })}
+            aria-pressed={selected}
           />
-        </TooltipTrigger>
-        <TooltipPopup side="right">
-          {displayName} ·{" "}
-          {updateProgress
-            ? gt("Updating · {progress}", { progress: updateProgress })
-            : summary.headline}
-        </TooltipPopup>
-      </Tooltip>
+        }
+        label={
+          <>
+            {displayName} ·{" "}
+            {updateProgress
+              ? gt("Updating · {progress}", { progress: updateProgress })
+              : summary.headline}
+          </>
+        }
+        side="right"
+      >
+        {titleIconNode}
+        <span
+          aria-hidden
+          className={cn(
+            "absolute right-1 bottom-1 size-2 rounded-full ring-2 ring-background",
+            enabled ? "bg-success" : "bg-ink-3",
+          )}
+        />
+      </SharedTooltipTrigger>
     );
   }
 

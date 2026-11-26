@@ -366,7 +366,7 @@ function CleanupResults({
       {report.omittedCount > 0 && (
         <p className="px-4 py-2 text-meta text-ink-2">
           {gt(
-            "{omitted, plural, one {{environment}: {count} more results.} other {{environment}: {count} more results.}}",
+            "{omitted, plural, one {{environment}: {count} more result.} other {{environment}: {count} more results.}}",
             {
               omitted: report.omittedCount,
               environment: environmentLabel,
@@ -913,17 +913,17 @@ export function StorageCleanupSections() {
   if (!supportsStorageCleanup(connectedEnvironments)) {
     return (
       <>
-        {databaseStorageNotice}
         <SettingsSection id="storage-artifacts" title={gt("Artifacts and logs")}>
           <StorageCleanupScopeNotice />
         </SettingsSection>
+        {databaseStorageNotice}
       </>
     );
   }
 
+  // Machines report their databases after the page renders, so the notice goes last to push nothing down.
   return (
     <>
-      {databaseStorageNotice}
       <SettingsSection id="storage-artifacts" title={gt("Artifacts and logs")}>
         <AnimatedHeight>
           <SettingsRow
@@ -961,6 +961,7 @@ export function StorageCleanupSections() {
         </AnimatedHeight>
       </SettingsSection>
       <CleanupSection />
+      {databaseStorageNotice}
     </>
   );
 }

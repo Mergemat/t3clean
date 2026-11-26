@@ -32,7 +32,6 @@ import {
   SidebarTrigger,
   useSidebar,
 } from "../ui/sidebar";
-import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
 import { UsageGlance } from "../usage/UsageGlance";
 import { useNowMinute } from "../../hooks/useNowMinute";
@@ -45,6 +44,7 @@ import { SidebarProviderUpdatePill } from "./SidebarProviderUpdatePill";
 import { SidebarUpdateArchitectureWarning, SidebarUpdatePill } from "./SidebarUpdatePill";
 import { PullRequestGlyph } from "~/components/pullRequest/pullRequestIcons";
 import { observeResize } from "~/lib/observeResize";
+import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
 export const SidebarChromeHeader = memo(function SidebarChromeHeader({
   isElectron,
@@ -147,26 +147,27 @@ function HistoryNavigationButton({
   );
   const Icon = direction === "back" ? ArrowLeftIcon : ArrowRightIcon;
   return (
-    <Tooltip>
-      <TooltipTrigger
-        render={
-          <Button
-            aria-label={label}
-            className={cn(onBackdrop && "relative top-auto translate-y-0")}
-            disabled={!enabled}
-            onClick={() => navigateHistory(direction)}
-            size="icon-sm"
-            variant={onBackdrop ? "media-navigation" : "ghost"}
-          />
-        }
-      >
-        <Icon className="size-4" />
-      </TooltipTrigger>
-      <TooltipPopup side="bottom">
-        {label}
-        {shortcutLabel ? ` (${shortcutLabel})` : ""}
-      </TooltipPopup>
-    </Tooltip>
+    <SharedTooltipTrigger
+      render={
+        <Button
+          aria-label={label}
+          className={cn(onBackdrop && "relative top-auto translate-y-0")}
+          disabled={!enabled}
+          onClick={() => navigateHistory(direction)}
+          size="icon-sm"
+          variant={onBackdrop ? "media-navigation" : "ghost"}
+        />
+      }
+      label={
+        <>
+          {label}
+          {shortcutLabel ? ` (${shortcutLabel})` : ""}
+        </>
+      }
+      side="bottom"
+    >
+      <Icon className="size-4" />
+    </SharedTooltipTrigger>
   );
 }
 
@@ -214,16 +215,14 @@ function SidebarUtilityItem({
 }) {
   return (
     <SidebarMenuItem className="shrink-0">
-      <Tooltip>
-        <TooltipTrigger
-          render={
-            <SidebarMenuButton aria-label={label} onClick={onClick} size="icon">
-              {icon}
-            </SidebarMenuButton>
-          }
-        />
-        <TooltipPopup side="top">{label}</TooltipPopup>
-      </Tooltip>
+      <SharedTooltipTrigger
+        render={
+          <SidebarMenuButton aria-label={label} onClick={onClick} size="icon">
+            {icon}
+          </SidebarMenuButton>
+        }
+        label={label}
+      />
     </SidebarMenuItem>
   );
 }
@@ -237,16 +236,12 @@ function SidebarUsageItem({ onOpenPage }: { onOpenPage: () => void }) {
   return (
     <SidebarMenuItem className="shrink-0">
       <Popover>
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              <PopoverTrigger render={<SidebarMenuButton aria-label={label} size="icon" />} />
-            }
-          >
-            <ChartNoAxesColumnIcon />
-          </TooltipTrigger>
-          <TooltipPopup side="top">{label}</TooltipPopup>
-        </Tooltip>
+        <SharedTooltipTrigger
+          render={<PopoverTrigger render={<SidebarMenuButton aria-label={label} size="icon" />} />}
+          label={label}
+        >
+          <ChartNoAxesColumnIcon />
+        </SharedTooltipTrigger>
         <PopoverPopup side="top" align="start" className="w-72">
           <div className="max-h-120 overflow-y-auto">
             <UsageGlance now={Date.parse(`${nowMinute}:00Z`)} />

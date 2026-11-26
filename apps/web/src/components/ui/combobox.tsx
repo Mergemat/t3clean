@@ -107,7 +107,7 @@ function ComboboxInput({
 function ComboboxSearchInput(props: React.ComponentProps<typeof ComboboxInput>) {
   return (
     // The field is a row of the list: its edges where the items' fills are, its icon on theirs.
-    <div className="min-w-0 shrink-0 px-2 pt-2">
+    <label className="block min-w-0 shrink-0 cursor-text px-2 pt-2">
       <div className="relative rounded-row bg-tint-1 px-2 transition-colors focus-within:bg-tint-2">
         <SearchIcon
           aria-hidden="true"
@@ -121,7 +121,7 @@ function ComboboxSearchInput(props: React.ComponentProps<typeof ComboboxInput>) 
           unstyled
         />
       </div>
-    </div>
+    </label>
   );
 }
 
@@ -227,9 +227,16 @@ function ComboboxEmpty({ className, ...props }: ComboboxPrimitive.Empty.Props) {
   );
 }
 
-function ComboboxList({ className, ...props }: ComboboxPrimitive.List.Props) {
+function ComboboxList({
+  className,
+  scrollAreaClassName,
+  ...props
+}: ComboboxPrimitive.List.Props & {
+  /** Put height caps here, not on `className`: a capped list never resizes, so the scrollbar goes stale. */
+  scrollAreaClassName?: string;
+}) {
   return (
-    <ScrollArea scrollbarGutter scrollFade>
+    <ScrollArea className={scrollAreaClassName} observeContent scrollbarGutter scrollFade>
       <ComboboxPrimitive.List
         className={cn("not-empty:scroll-py-2 not-empty:nest-box", className)}
         data-slot="combobox-list"

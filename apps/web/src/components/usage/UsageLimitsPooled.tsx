@@ -1,5 +1,6 @@
 import {
   CHATGPT_USAGE_URL,
+  collectHttpQuotaSources,
   collectLimitAccounts,
   collectLimitPools,
   displayLimitWindows,
@@ -11,7 +12,7 @@ import {
   remainingPercent,
   type ResetCreditChoice,
 } from "@t3tools/shared/usageLimits";
-import { T, useGT, useMessages, Var } from "gt-react";
+import { T, Var, useGT, useMessages } from "gt-react";
 import type { Popover as PopoverPrimitive } from "@base-ui/react/popover";
 import { normalizeProviderAccentColor } from "@t3tools/client-runtime/state/provider-instance-display";
 import { AlertTriangleIcon, ExternalLinkIcon, TicketIcon } from "lucide-react";
@@ -41,6 +42,7 @@ import {
   collectExternalUsageLinks,
   collectLimitNotices,
   cursorUsageWindowDetails,
+  formatDuration,
   formatResetsIn,
   resetCreditChoices,
 } from "@t3tools/shared/usageLimitsCopy";
@@ -422,7 +424,9 @@ function SegmentTriggers({
                 className="absolute inset-y-0 right-0 opacity-40"
                 style={{
                   width: `${Math.min(100 - remaining, refillPercent)}%`,
-                  backgroundImage: `repeating-linear-gradient(135deg, ${color} 0 1px, transparent 1px 5px)`,
+                  // A bare 45° gradient repeats every 5√2px, so some stripes rasterize thinner; a whole-pixel tile doesn't.
+                  backgroundImage: `repeating-linear-gradient(135deg, transparent 0 1px, ${color} 1px 2px, transparent 2px 50%)`,
+                  backgroundSize: "7px 7px",
                 }}
               />
             ) : null}
@@ -431,7 +435,7 @@ function SegmentTriggers({
         {paceMark ? (
           <span
             aria-hidden
-            className="absolute -inset-y-1 w-0.5 -translate-x-1/2 rounded-full bg-foreground"
+            className="absolute -inset-y-1 w-1 -translate-x-1/2 rounded-full bg-foreground"
             style={paceMark.tick}
           />
         ) : null}
@@ -561,7 +565,7 @@ function PoolWindowCard({
   readonly label?: string | null | undefined;
   readonly description?: string | undefined;
 }) {
-  const nextRefill = pool.resets.find((reset) => reset.restoresPercent > 0);
+  const nextRefill = pool.resets.find((reset) => reset.at > now && reset.restoresPercent > 0);
   const m = useMessages();
   const gt = useGT();
   // One account: when it resets and its banked credits are the row's detail, not badges on the bar.
@@ -601,7 +605,14 @@ function PoolWindowCard({
         </span>
       }
       valueDetail={
-        nextRefill && pool.columns.length > 1 ? `↻ +${nextRefill.restoresPercent}%` : undefined
+        nextRefill && pool.columns.length > 1 ? (
+          <T context="usage limit refill">
+            <span className="font-medium text-ink-1">
+              ↻ +<Var>{nextRefill.restoresPercent}</Var>%
+            </span>{" "}
+            in <Var>{formatDuration(nextRefill.at - now, m)}</Var>
+          </T>
+        ) : undefined
       }
     >
       <PoolBar pool={pool} color={color} now={now} />
@@ -659,11 +670,15 @@ export function UsageLimitsPooled({
   const [segmentPopover] = useState(() => PopoverCreateHandle<SegmentPayload>());
   const segmentPopoverActions = useRef<PopoverPrimitive.Root.Actions | null>(null);
   const pools = collectLimitPools(collectLimitAccounts(presentations), now);
+  const quotaSources = collectHttpQuotaSources(presentations);
   const notices = collectLimitNotices(presentations, m);
   const externalLinks = collectExternalUsageLinks(presentations, m);
   return (
     <div className="flex flex-col gap-10">
-      {pools.length === 0 && notices.length === 0 && externalLinks.length === 0 ? (
+      {pools.length === 0 &&
+      notices.length === 0 &&
+      externalLinks.length === 0 &&
+      quotaSources.length === 0 ? (
         <p className="px-2 text-body text-ink-2">
           <T>No provider on the selected environments reports subscription limits.</T>
         </p>
@@ -688,6 +703,21 @@ export function UsageLimitsPooled({
           ) : null
         }
       </Popover>
+      {quotaSources.map((source) => (
+        <PageSection key={source.key} title={source.label}>
+          {source.quotaAccounts?.flatMap((account) =>
+            account.windows.map((window) => (
+              <UsageRow
+                key={`${account.id}:${window.id}`}
+                title={window.label}
+                detail={account.label}
+                value={gt("{remaining}% left", { remaining: remainingPercent(window) })}
+                valueDetail={formatResetsIn(window, now, m) ?? undefined}
+              />
+            )),
+          )}
+        </PageSection>
+      ))}
       {externalLinks.map((link) => (
         <div key={link.url} className="flex flex-wrap items-center justify-between gap-2 px-2">
           <div className="flex min-w-0 flex-1 items-center gap-2">
@@ -728,10 +758,7 @@ function LimitNotices({ notices }: { readonly notices: readonly string[] }) {
     <div className="flex flex-col gap-1 px-2">
       {notices.map((notice) => (
         <p key={notice} className="flex items-start gap-2 text-meta text-ink-2 break-words">
-          <AlertTriangleIcon
-            aria-hidden
-            className="mt-0.5 size-3 shrink-0 text-warning-foreground"
-          />
+          <AlertTriangleIcon aria-hidden className="h-lh w-3 shrink-0 text-warning-foreground" />
           {notice}
         </p>
       ))}

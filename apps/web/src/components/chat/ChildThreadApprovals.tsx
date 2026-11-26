@@ -1,7 +1,10 @@
 import { useAtomValue } from "@effect/atom-react";
 import { AuthOrchestrationOperateScope, type ScopedThreadRef } from "@t3tools/contracts";
 import type { ChildThreadApproval } from "@t3tools/client-runtime/state/thread-requests";
-import { fullAccessOverrideExplanation } from "@t3tools/client-runtime/state/thread-requests";
+import {
+  fullAccessOverrideExplanation,
+  PUSH_HOOKS_APPROVAL_QUESTION,
+} from "@t3tools/client-runtime/state/thread-requests";
 import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
@@ -12,8 +15,10 @@ import { useState } from "react";
 import { useEnvironmentScope } from "../../state/session";
 import { childThreadApprovalsAtom, threadEnvironment } from "../../state/threads";
 import { useAtomCommand } from "../../state/use-atom-command";
+import { ApprovalText } from "./ApprovalText";
 import { ComposerBanner } from "./ComposerBanner";
 import { ComposerPendingApprovalActions } from "./ComposerPendingApprovalActions";
+import { PushHooksApprovalDetails } from "./PushHooksApprovalDetails";
 
 function ChildApproval({ entry }: { entry: ChildThreadApproval }) {
   const canRespond = useEnvironmentScope(entry.thread.environmentId, AuthOrchestrationOperateScope);
@@ -36,9 +41,17 @@ function ChildApproval({ entry }: { entry: ChildThreadApproval }) {
         </ComposerBanner.Content>
       </ComposerBanner.Row>
       <ComposerBanner.Body className="pe-2 pb-2">
-        <pre className="max-h-40 overflow-auto rounded-row bg-tint-1 px-4 py-2 font-mono text-meta whitespace-pre-wrap break-words">
-          {approval.detail || approval.requestKind}
-        </pre>
+        {approval.pushHooks ? (
+          <>
+            <p className="mb-1">{messages(PUSH_HOOKS_APPROVAL_QUESTION)}</p>
+            <PushHooksApprovalDetails pushHooks={approval.pushHooks} />
+          </>
+        ) : (
+          <ApprovalText
+            text={approval.detail || approval.requestKind}
+            className="rounded-row bg-tint-1 px-4 py-2 text-meta"
+          />
+        )}
         {approval.appName ? <p className="mt-2 text-ink-2">{approval.appName}</p> : null}
         {approval.responseCapability !== "live" ? (
           <p className="mt-2 text-warning">

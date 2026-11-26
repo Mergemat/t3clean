@@ -25,11 +25,13 @@ export function AddUsageLimitSourceDialog({
   environmentId,
   environmentLabel,
   sources,
+  kind = "cliproxy",
 }: {
   readonly open: boolean;
   readonly onOpenChange: (open: boolean) => void;
   readonly environmentId: EnvironmentId;
   readonly environmentLabel: string;
+  readonly kind?: "cliproxy" | "http";
   readonly sources: UnifiedSettings["usageLimitSources"];
 }) {
   const gt = useGT();
@@ -42,7 +44,16 @@ export function AddUsageLimitSourceDialog({
   const [keyValid, setKeyValid] = useState(true);
   const managementKey = typeof keyDraft === "string" ? keyDraft.trim() : keyDraft;
   const trimmedUrl = url.trim();
-  const canSave = keyValid && trimmedUrl.length > 0 && managementKey !== "";
+  const http = kind === "http";
+  const endpoint = URL.parse(trimmedUrl);
+  const canSave =
+    keyValid &&
+    (http
+      ? endpoint !== null &&
+        /^https?:$/.test(endpoint.protocol) &&
+        !endpoint.username &&
+        !endpoint.password
+      : trimmedUrl.length > 0 && managementKey !== "");
 
   const reset = () => {
     setLabel("");
@@ -53,11 +64,11 @@ export function AddUsageLimitSourceDialog({
 
   const save = () => {
     if (!canSave) return;
-    const id = sourceIdFromUrl(trimmedUrl, sources);
+    const id = sourceIdFromUrl(trimmedUrl, sources, kind);
     updateSettings({
       usageLimitSources: {
         [id]: {
-          kind: "cliproxy",
+          kind,
           ...(label.trim() ? { label: label.trim() } : {}),
           url: trimmedUrl,
           managementKey,
@@ -80,13 +91,19 @@ export function AddUsageLimitSourceDialog({
       <DialogPopup size="sm">
         <DialogHeader>
           <DialogTitle>
-            <T>Add a CLIProxyAPI hub</T>
+            {http ? <T>Add an HTTP quota source</T> : <T>Add a CLIProxyAPI hub</T>}
           </DialogTitle>
           <DialogDescription>
-            <T>
-              Show the quota of every account the hub pools, next to the providers on{" "}
-              <Var>{environmentLabel}</Var>. The key stays on that server.
-            </T>
+            {http ? (
+              <T>
+                Read quotas from an endpoint on <Var>{environmentLabel}</Var>.
+              </T>
+            ) : (
+              <T>
+                Show the quota of every account the hub pools, next to the providers on{" "}
+                <Var>{environmentLabel}</Var>. The key stays on that server.
+              </T>
+            )}
           </DialogDescription>
         </DialogHeader>
         <DialogPanel>
@@ -98,7 +115,11 @@ export function AddUsageLimitSourceDialog({
               save();
             }}
           >
-            <Field label={<T>Hub URL</T>} htmlFor="usage-source-url" stacked>
+            <Field
+              label={http ? <T>Endpoint URL</T> : <T>Hub URL</T>}
+              htmlFor="usage-source-url"
+              stacked
+            >
               <Input
                 id="usage-source-url"
                 placeholder="https://hub.example.ts.net:8318"
@@ -107,10 +128,14 @@ export function AddUsageLimitSourceDialog({
                 autoFocus
               />
             </Field>
-            <Field label={<T>Management key</T>} htmlFor="usage-source-key" stacked>
+            <Field
+              label={http ? <T>Bearer token (optional)</T> : <T>Management key</T>}
+              htmlFor="usage-source-key"
+              stacked
+            >
               <SecretSourceInput
                 id="usage-source-key"
-                aria-label={gt("Management key")}
+                aria-label={http ? gt("Bearer token (optional)") : gt("Management key")}
                 value={keyDraft}
                 sources={secretSources}
                 environmentId={environmentId}
@@ -140,7 +165,7 @@ export function AddUsageLimitSourceDialog({
             <T>Cancel</T>
           </Button>
           <Button type="submit" form={formId} disabled={!canSave}>
-            <T>Add hub</T>
+            {http ? <T>Add source</T> : <T>Add hub</T>}
           </Button>
         </DialogFooter>
       </DialogPopup>

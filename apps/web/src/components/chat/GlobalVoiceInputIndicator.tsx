@@ -15,8 +15,7 @@ import { ComposerSpeechRecordingPill } from "./ComposerSpeechButton";
  */
 export function GlobalVoiceInputIndicator() {
   const gt = useGT();
-  const { prepared, grantId, cloudProvider, cloudModel } = useVoiceTranscriptionDestination();
-  const session = useRetainedVoiceInputSession({ prepared, grantId, cloudProvider, cloudModel });
+  const session = useRetainedVoiceInputSession(useVoiceTranscriptionDestination());
   const { state, target, recordingStartedAt } = useVoiceInputSessionSnapshot(session);
   const presented = useVoiceOwnerPresented(target?.ownerKey ?? null);
   const { level } = useVoiceInputSessionActivity(
@@ -27,7 +26,7 @@ export function GlobalVoiceInputIndicator() {
 
   return (
     <div className="pointer-events-none fixed inset-x-0 top-2 z-100 flex justify-center px-4">
-      <div className="level-float pointer-events-auto flex max-w-full items-center gap-1 p-1">
+      <div className="level-float pointer-events-auto flex max-w-full items-center gap-1 p-1 app-region-no-drag">
         <Button
           type="button"
           size="sm"

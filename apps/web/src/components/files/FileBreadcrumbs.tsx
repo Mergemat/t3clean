@@ -16,7 +16,6 @@ import {
   MenuSeparator,
   MenuTrigger,
 } from "~/components/ui/menu";
-import { Tooltip, TooltipPopup, TooltipTrigger } from "~/components/ui/tooltip";
 import { useTheme } from "~/hooks/useTheme";
 import { cn } from "~/lib/utils";
 import { isHostPath } from "@t3tools/shared/path";
@@ -30,6 +29,7 @@ import {
   isListableHostFolder,
 } from "./filePath";
 import { useProjectEntriesQuery } from "./projectFilesQueryState";
+import { SharedTooltipTrigger } from "~/components/ui/shared-tooltip";
 
 interface FileBreadcrumbsProps {
   readonly cwd: string;
@@ -55,21 +55,19 @@ function BreadcrumbLabel(props: {
   readonly pathLabel: string;
 }) {
   return (
-    <Tooltip>
-      <TooltipTrigger
-        render={
-          <span
-            className={cn(
-              "block max-w-40 truncate rounded-row px-1",
-              props.current ? "font-medium text-ink-1" : "text-ink-2",
-            )}
-          />
-        }
-      >
-        {props.label}
-      </TooltipTrigger>
-      <TooltipPopup side="top">{props.pathLabel}</TooltipPopup>
-    </Tooltip>
+    <SharedTooltipTrigger
+      render={
+        <span
+          className={cn(
+            "block max-w-40 truncate rounded-row px-1",
+            props.current ? "font-medium text-ink-1" : "text-ink-2",
+          )}
+        />
+      }
+      label={props.pathLabel}
+    >
+      {props.label}
+    </SharedTooltipTrigger>
   );
 }
 
@@ -167,18 +165,17 @@ function BreadcrumbMenuContent(props: {
               const row = (
                 <>
                   <PierreEntryIcon pathValue={entry.path} kind={entry.kind} theme={resolvedTheme} />
-                  <Tooltip>
-                    <TooltipTrigger
-                      render={
-                        <span
-                          className={cn("min-w-0 flex-1 truncate", entry.ignored && "text-ink-2")}
-                        />
-                      }
-                    >
-                      {entry.label}
-                    </TooltipTrigger>
-                    <TooltipPopup side="right">{entry.path}</TooltipPopup>
-                  </Tooltip>
+                  <SharedTooltipTrigger
+                    render={
+                      <span
+                        className={cn("min-w-0 flex-1 truncate", entry.ignored && "text-ink-2")}
+                      />
+                    }
+                    label={entry.path}
+                    side="right"
+                  >
+                    {entry.label}
+                  </SharedTooltipTrigger>
                 </>
               );
               return entry.kind === "directory" ? (
@@ -283,23 +280,21 @@ function FolderBreadcrumb(props: {
   readonly projectName: string;
 }) {
   return (
-    <Tooltip>
-      <TooltipTrigger
-        render={
-          <button
-            type="button"
-            onClick={() => props.onNavigate(props.crumb.path)}
-            className={cn(
-              "relative block max-w-40 cursor-pointer rounded-chip px-1 text-left outline-none pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-3 hover:bg-accent hover:text-ink-1 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-              props.descendant ? "text-ink-2" : "text-ink-2",
-            )}
-          />
-        }
-      >
-        <span className="block truncate">{props.crumb.label}</span>
-      </TooltipTrigger>
-      <TooltipPopup side="top">{props.crumb.path || props.projectName}</TooltipPopup>
-    </Tooltip>
+    <SharedTooltipTrigger
+      render={
+        <button
+          type="button"
+          onClick={() => props.onNavigate(props.crumb.path)}
+          className={cn(
+            "relative block max-w-40 cursor-pointer rounded-chip px-1 text-left outline-none pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-3 hover:bg-accent hover:text-ink-1 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+            props.descendant ? "text-ink-2" : "text-ink-2",
+          )}
+        />
+      }
+      label={props.crumb.path || props.projectName}
+    >
+      <span className="block truncate">{props.crumb.label}</span>
+    </SharedTooltipTrigger>
   );
 }
 

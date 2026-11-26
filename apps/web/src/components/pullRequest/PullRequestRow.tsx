@@ -1,4 +1,5 @@
 import type { PullRequestAction } from "@t3tools/contracts";
+import { contextMenuSourceOf } from "../../contextMenuSource";
 import { sourceControlClients } from "@t3tools/client-runtime/source-control-clients";
 import { useGT } from "gt-react";
 import { memo, type RefCallback } from "react";
@@ -11,6 +12,7 @@ import type { EnvironmentPullRequestEntry } from "./pullRequestList.logic";
 import { openOnHostLabel, showPullRequestLinkContextMenu } from "./pullRequestLinkContextMenu";
 import { PullRequestRowGlyph } from "./PullRequestListRow";
 import type { PullRequestSpeedActionResult } from "./PullRequestSpeedActions";
+import { PullRequestPrivateMark } from "./PullRequestDetailLayout";
 
 export type PullRequestRowTarget = Pick<
   EnvironmentPullRequestEntry,
@@ -86,6 +88,9 @@ function PullRequestRowImpl({
             baseBranch={entry.baseBranch}
           />
           <span className="shrink-0 tabular-nums">#{entry.number}</span>
+          {entry.visibility === "private" ? (
+            <PullRequestPrivateMark className="size-3 text-ink-2" />
+          ) : null}
           {status ? (
             <span className={cn("min-w-0 truncate", status.className)}>{status.label}</span>
           ) : null}
@@ -108,6 +113,7 @@ function PullRequestRowImpl({
             url: entry.url,
             openLabel: openOnHostLabel(sourceControlClients.get(entry.provider)),
             position: { x: event.clientX, y: event.clientY },
+            source: contextMenuSourceOf(event),
           });
         },
       }}

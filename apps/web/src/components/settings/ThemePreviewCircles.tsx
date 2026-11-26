@@ -5,13 +5,13 @@ import {
   THEME_PREVIEW_RENDER_SPECS,
 } from "@t3tools/shared/themePreview";
 import { cn } from "../../lib/utils";
-import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import {
   getThemeColorsForMode,
   getThemeModes,
   type ThemeAppearance,
   type ThemeDefinition,
 } from "../../themePalette";
+import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
 const THEME_PREVIEW_ROLES = [
   "sidebar",
@@ -159,36 +159,33 @@ export function ThemePreviewCircles({
         const mode = preview.mode;
         const isPicked = activeModes.includes(mode);
         return (
-          <Tooltip key={mode}>
-            <TooltipTrigger
-              render={
-                <button
-                  aria-label={
-                    mode === "light"
-                      ? gt("Use {label} light mode", { label })
-                      : gt("Use {label} dark mode", { label })
-                  }
-                  aria-pressed={isPicked}
-                  className={cn(
-                    "relative flex size-16 shrink-0 transform-gpu cursor-pointer items-center justify-center rounded-full p-2 outline-none transition hover:scale-105 focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-5 focus-visible:outline-foreground/60",
-                    isPicked && "hover:scale-100",
-                    // The variant in use is bright, the other dimmed: no ring or badge.
-                    activeModes.length > 0 && !isPicked && "opacity-40",
-                  )}
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    onSelectMode(mode);
-                  }}
-                  type="button"
-                >
-                  <ThemePreviewCircle colors={preview.colors} mode={mode} />
-                </button>
-              }
-            />
-            <TooltipPopup>
-              {mode === "light" ? gt("Use for light mode only") : gt("Use for dark mode only")}
-            </TooltipPopup>
-          </Tooltip>
+          <SharedTooltipTrigger
+            key={mode}
+            render={
+              <button
+                aria-label={
+                  mode === "light"
+                    ? gt("Use {label} light mode", { label })
+                    : gt("Use {label} dark mode", { label })
+                }
+                aria-pressed={isPicked}
+                className={cn(
+                  "relative flex size-16 shrink-0 transform-gpu cursor-pointer items-center justify-center rounded-full p-2 outline-none transition hover:scale-105 focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-5 focus-visible:outline-foreground/60",
+                  isPicked && "hover:scale-100",
+                  // The variant in use is bright, the other dimmed: no ring or badge.
+                  activeModes.length > 0 && !isPicked && "opacity-40",
+                )}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  onSelectMode(mode);
+                }}
+                type="button"
+              >
+                <ThemePreviewCircle colors={preview.colors} mode={mode} />
+              </button>
+            }
+            label={mode === "light" ? gt("Use for light mode only") : gt("Use for dark mode only")}
+          />
         );
       })}
     </div>

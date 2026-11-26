@@ -13,6 +13,7 @@ import { CalendarIcon, Settings2Icon } from "lucide-react";
 import { Calendar } from "./ui/calendar";
 import { weekStartsOn } from "../timestampFormat";
 import { useNowMinute } from "../hooks/useNowMinute";
+import { useFormattingLocale } from "../i18n/I18nProvider";
 import { Popover, PopoverTrigger, PopoverPopup } from "./ui/popover";
 import { Field } from "./ui/field";
 import { Input } from "./ui/input";
@@ -65,6 +66,7 @@ export function CustomSnoozeDialogHost() {
 
 function CustomSnoozeDialog() {
   const gt = useGT();
+  const locale = useFormattingLocale();
   const id = useId();
   const navigate = useNavigate();
   const [initial] = useState(() => new Date(Date.now() + 3_600_000));
@@ -139,7 +141,7 @@ function CustomSnoozeDialog() {
                       <PopoverTrigger
                         render={<Button id={`${id}-date`} variant="outline" className="w-40" />}
                       >
-                        {date.toLocaleDateString(undefined, {
+                        {date.toLocaleDateString(locale, {
                           month: "short",
                           day: "numeric",
                           year: "numeric",
