@@ -106,7 +106,7 @@ export function GuideStop({
               <Button
                 size="icon-xs"
                 variant="outline"
-                aria-label={gt("Previous stop")}
+                aria-label={gt`Previous stop`}
                 disabled={index === 0}
                 onClick={() => onStep(-1)}
               >
@@ -115,7 +115,7 @@ export function GuideStop({
               <Button
                 size="icon-xs"
                 variant="outline"
-                aria-label={gt("Next stop")}
+                aria-label={gt`Next stop`}
                 disabled={index === stopCount - 1}
                 onClick={() => onStep(1)}
               >
@@ -176,7 +176,7 @@ export function GuideStop({
         {otherFiles.length > 0 ? (
           <section className="flex flex-col gap-2">
             <h3 className="text-meta font-medium text-ink-2">
-              {stop.excerpts.length > 0 ? gt("Also in this stop") : gt("Files in this stop")}
+              {stop.excerpts.length > 0 ? gt`Also in this stop` : gt`Files in this stop`}
             </h3>
             <DiffWorkerPoolProvider>
               <ul className="flex flex-col overflow-hidden rounded-row border border-border/60">
@@ -217,8 +217,8 @@ export function GuideStop({
                           ) : (
                             <p className="px-2 py-2 text-meta text-ink-2">
                               {diffLoading
-                                ? gt("Loading the diff...")
-                                : gt("This file is not in the loaded diff.")}
+                                ? gt`Loading the diff...`
+                                : gt`This file is not in the loaded diff.`}
                             </p>
                           )}
                         </CollapsiblePanel>
@@ -255,7 +255,7 @@ export function GuideStop({
                       aria-hidden
                       className="size-4 h-lh shrink-0 text-ink-2"
                     />
-                    <span className="sr-only">{gt("Ask an agent: ")}</span>
+                    <span className="sr-only">{gt`Ask an agent: `}</span>
                     <span>
                       <GuideProse text={question} plain />
                     </span>

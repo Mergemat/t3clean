@@ -25,8 +25,8 @@ export const ComposerStashBadge = memo(function ComposerStashBadge(props: {
       data-pressed={props.menuOpen || undefined}
       aria-label={
         props.menuOpen
-          ? gt("Stashed prompts: {count}. Close stash.", { count: props.count })
-          : gt("Stashed prompts: {count}. Open stash.", { count: props.count })
+          ? gt`Stashed prompts: ${{ count: props.count }}. Close stash.`
+          : gt`Stashed prompts: ${{ count: props.count }}. Open stash.`
       }
 
       aria-expanded={props.menuOpen}

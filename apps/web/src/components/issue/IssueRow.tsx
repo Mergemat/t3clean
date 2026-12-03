@@ -19,15 +19,18 @@ function IssueRowImpl({
   entry,
   selected,
   onSelect,
+  onIntent,
 }: {
   entry: EnvironmentIssueEntry;
   selected: boolean;
   onSelect: (entry: IssueRowTarget) => void;
+  onIntent?: (entry: IssueRowTarget | null) => void;
 }) {
   const tracker = issueTrackerPresentation(entry.tracker);
   return (
     <SidebarItemCard
       selected={selected}
+      className={selected ? "overflow-anchor-none" : undefined}
       icon={<tracker.Icon aria-label={tracker.providerName} />}
       place={entry.scope}
       updatedAt={entry.updatedAt}
@@ -47,7 +50,17 @@ function IssueRowImpl({
           </>
         ) : null
       }
-      buttonProps={{ onClick: () => onSelect(entry) }}
+      buttonProps={{
+        onClick: () => onSelect(entry),
+        onPointerEnter: () => onIntent?.(entry),
+        onPointerLeave: (event) => {
+          if (event.currentTarget !== document.activeElement) onIntent?.(null);
+        },
+        onFocus: () => onIntent?.(entry),
+        onBlur: (event) => {
+          if (!event.currentTarget.matches(":hover")) onIntent?.(null);
+        },
+      }}
     />
   );
 }

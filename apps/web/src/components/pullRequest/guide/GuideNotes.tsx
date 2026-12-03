@@ -1,4 +1,4 @@
-import { T, useGT } from "gt-react";
+import { T, useGT, plural, part } from "gt-react";
 import type { PullRequestReviewGuideNote } from "@t3tools/contracts";
 
 import { cn } from "~/lib/utils";
@@ -30,9 +30,13 @@ export function GuideNotes({
       <h4 className="flex items-baseline justify-between gap-2 text-meta font-medium text-ink-1">
         <T>Notes on this stop</T>
         <span className="font-normal text-ink-2 tabular-nums">
-          {gt("{count, plural, one {{count} note} other {{count} notes}}", {
-            count: notes.length,
-          })}
+          {gt`${plural(
+            { count: notes.length },
+            {
+              one: part`${{ count: notes.length }} note`,
+              other: part`${{ count: notes.length }} notes`,
+            },
+          )}`}
         </span>
       </h4>
       <ol className="flex flex-col gap-2">

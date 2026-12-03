@@ -29,7 +29,7 @@ function ChildApproval({ entry }: { entry: ChildThreadApproval }) {
   const [error, setError] = useState<string | null>(null);
   const { approval } = entry;
   return (
-    <section aria-label={gt("Approval from {title}", { title: entry.title })} className="text-body">
+    <section aria-label={gt`Approval from ${{ title: entry.title }}`} className="text-body">
       <ComposerBanner.Row>
         <ComposerBanner.Icon className="text-warning [&>svg]:size-4">
           <ShieldAlertIcon />
@@ -85,7 +85,7 @@ function ChildApproval({ entry }: { entry: ChildThreadApproval }) {
                 setError(
                   failure instanceof Error
                     ? failure.message
-                    : gt("Failed to submit approval decision."),
+                    : gt`Failed to submit approval decision.`,
                 );
               }
               setResponding(false);

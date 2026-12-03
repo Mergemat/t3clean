@@ -10,10 +10,13 @@ export function LinkAccessPicker({
   value,
   onChange,
   disabled = false,
+  forWriting = false,
 }: {
   readonly value: AuthMcpClientAccess;
   readonly onChange: (access: AuthMcpClientAccess) => void;
   readonly disabled?: boolean;
+  /** The link is being made to send work over it, which read-only cannot take. */
+  readonly forWriting?: boolean;
 }) {
   const labelId = useId();
   const m = useMessages();
@@ -39,20 +42,24 @@ export function LinkAccessPicker({
           </SelectValue>
         </SelectTrigger>
         <SelectPopup alignItemWithTrigger={false}>
-          {AuthMcpClientAccess.literals.map((option) => {
-            const { label, description, icon: Icon } = accessConfig[option];
-            return (
-              <SelectItem key={option} value={option} hideIndicator>
-                <span className="grid min-w-0 py-1">
-                  <span className="inline-flex items-center gap-2 font-medium text-ink-1">
-                    <Icon aria-hidden className="size-4 shrink-0 text-ink-2" />
-                    {m(label)}
+          {AuthMcpClientAccess.literals
+            .filter((option) => !forWriting || option !== "read-only")
+            .map((option) => {
+              const { label, description, icon: Icon } = accessConfig[option];
+              return (
+                <SelectItem key={option} value={option} hideIndicator>
+                  <span className="grid min-w-0 py-1">
+                    <span className="inline-flex items-center gap-2 font-medium text-ink-1">
+                      <Icon aria-hidden className="size-4 shrink-0 text-ink-2" />
+                      {m(label)}
+                    </span>
+                    <span className="text-xs leading-4 text-muted-foreground">
+                      {m(description)}
+                    </span>
                   </span>
-                  <span className="text-meta leading-4 text-ink-2">{m(description)}</span>
-                </span>
-              </SelectItem>
-            );
-          })}
+                </SelectItem>
+              );
+            })}
         </SelectPopup>
       </Select>
       <p className="text-meta text-ink-2">

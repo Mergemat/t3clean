@@ -169,21 +169,19 @@ export function ProviderModelsSection({
     if (!canManageCustomModels || driverKind === "antigravity" || isSaving) return;
     const normalized = normalizeCustomModelSlug(input);
     if (!normalized) {
-      setError(gt("Enter a model slug."));
+      setError(gt`Enter a model slug.`);
       return;
     }
     if (models.some((model) => !model.isCustom && model.slug === normalized)) {
-      setError(gt("That model is already built in."));
+      setError(gt`That model is already built in.`);
       return;
     }
     if (normalized.length > MAX_CUSTOM_MODEL_LENGTH) {
-      setError(
-        gt("Model slugs must be {max} characters or less.", { max: MAX_CUSTOM_MODEL_LENGTH }),
-      );
+      setError(gt`Model slugs must be ${{ max: MAX_CUSTOM_MODEL_LENGTH }} characters or less.`);
       return;
     }
     if (customModels.some((entry) => entry.slug === normalized)) {
-      setError(gt("That custom model is already saved."));
+      setError(gt`That custom model is already saved.`);
       return;
     }
 
@@ -320,7 +318,7 @@ export function ProviderModelsSection({
                 );
               }}
             >
-              {allBuiltInModelsHidden ? gt("Enable all") : gt("Disable all")}
+              {allBuiltInModelsHidden ? gt`Enable all` : gt`Disable all`}
             </Button>
           ) : null}
         </div>
@@ -342,9 +340,9 @@ export function ProviderModelsSection({
             event.stopPropagation();
             setFilter("");
           }}
-          placeholder={gt("Filter models")}
+          placeholder={gt`Filter models`}
           spellCheck={false}
-          aria-label={gt("Filter models")}
+          aria-label={gt`Filter models`}
         />
       ) : null}
       {/* Bounded so a long catalogue scrolls in place; the half row at the cut says there is more.
@@ -353,9 +351,7 @@ export function ProviderModelsSection({
         <div ref={listRef} className="flex flex-col gap-1">
           {visibleModels.length === 0 ? (
             <p className="px-2 py-2 text-meta text-ink-2">
-              {isFiltering
-                ? gt("No models match.")
-                : gt("No models reported for this provider yet.")}
+              {isFiltering ? gt`No models match.` : gt`No models reported for this provider yet.`}
             </p>
           ) : null}
           {visibleModels.map((model, index) => {
@@ -427,7 +423,7 @@ export function ProviderModelsSection({
           />
           <div className="flex shrink-0 gap-2">
             <Button size="sm" variant="outline" disabled={isSaving} onClick={handleAdd}>
-              {gt("Add", { $context: "verb, adds a custom model" })}
+              {gt({ context: "verb, adds a custom model" })`Add`}
             </Button>
             <Button size="sm" variant="ghost" onClick={cancelAdd}>
               <T>Cancel</T>
@@ -491,12 +487,12 @@ const ProviderModelRow = memo(function ProviderModelRow({
               onClick={() => onToggleFavorite(model.slug)}
               aria-label={
                 isFavorite
-                  ? gt("Remove {name} from favorites", { name: model.name })
-                  : gt("Add {name} to favorites", { name: model.name })
+                  ? gt`Remove ${{ name: model.name }} from favorites`
+                  : gt`Add ${{ name: model.name }} to favorites`
               }
             />
           }
-          label={isFavorite ? gt("Remove from favorites") : gt("Add to favorites")}
+          label={isFavorite ? gt`Remove from favorites` : gt`Add to favorites`}
         >
           <StarIcon className={cn("size-3", isFavorite && "fill-current text-warning")} />
         </SharedTooltipTrigger>
@@ -515,7 +511,7 @@ const ProviderModelRow = memo(function ProviderModelRow({
         )}
         {model.isCustom ? (
           <span className="shrink-0 text-meta text-ink-2">
-            {gt("custom", { $context: "badge, user-added model" })}
+            {gt({ context: "badge, user-added model" })`custom`}
           </span>
         ) : null}
       </span>
@@ -529,7 +525,7 @@ const ProviderModelRow = memo(function ProviderModelRow({
                   variant="ghost-muted"
                   disabled={!canWritePreferences || !canMoveUp}
                   onClick={() => onMove(model.slug, -1)}
-                  aria-label={gt("Move {name} up", { name: model.name })}
+                  aria-label={gt`Move ${{ name: model.name }} up`}
                 />
               }
               label={
@@ -547,7 +543,7 @@ const ProviderModelRow = memo(function ProviderModelRow({
                   variant="ghost-muted"
                   disabled={!canWritePreferences || !canMoveDown}
                   onClick={() => onMove(model.slug, 1)}
-                  aria-label={gt("Move {name} down", { name: model.name })}
+                  aria-label={gt`Move ${{ name: model.name }} down`}
                 />
               }
               label={
@@ -568,7 +564,7 @@ const ProviderModelRow = memo(function ProviderModelRow({
                   size="icon-xs"
                   variant="ghost-muted"
                   disabled={!canManageCustomModels}
-                  aria-label={gt("Edit {name}", { name: model.slug })}
+                  aria-label={gt`Edit ${{ name: model.slug }}`}
                   onClick={() => onToggleEdit(model.slug)}
                 />
               }
@@ -586,7 +582,7 @@ const ProviderModelRow = memo(function ProviderModelRow({
                   size="icon-xs"
                   variant="ghost-muted"
                   disabled={!canManageCustomModels}
-                  aria-label={gt("Remove {name}", { name: model.slug })}
+                  aria-label={gt`Remove ${{ name: model.slug }}`}
                   onClick={() => onRemove(model.slug)}
                 />
               }
@@ -609,13 +605,13 @@ const ProviderModelRow = memo(function ProviderModelRow({
             onClick={() => onSetHidden(model.slug, !isHidden)}
             aria-label={
               isHidden
-                ? gt("Show {name} in the model picker", { name: model.name })
-                : gt("Hide {name} in the model picker", { name: model.name })
+                ? gt`Show ${{ name: model.name }} in the model picker`
+                : gt`Hide ${{ name: model.name }} in the model picker`
             }
           >
             {isHidden
-              ? gt("Show", { $context: "verb, shows a model in the picker" })
-              : gt("Hide", { $context: "verb, hides a model from the picker" })}
+              ? gt({ context: "verb, shows a model in the picker" })`Show`
+              : gt({ context: "verb, hides a model from the picker" })`Hide`}
           </Button>
         ) : null}
       </span>

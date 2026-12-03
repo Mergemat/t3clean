@@ -82,9 +82,9 @@ export const ModelListRow = memo(function ModelListRow(props: {
         {props.showNewBadge ? (
           <span
             className="shrink-0 rounded-chip border border-update/35 bg-update/15 px-1 py-px text-meta font-bold uppercase leading-none tracking-wide text-update-foreground"
-            aria-label={gt("New model")}
+            aria-label={gt`New model`}
           >
-            {gt("New", { $context: "badge on a newly added model" })}
+            {gt({ context: "badge on a newly added model" })`New`}
           </span>
         ) : null}
         {props.unavailable ? (
@@ -110,14 +110,14 @@ export const ModelListRow = memo(function ModelListRow(props: {
                 event.stopPropagation();
               }}
               disabled={Boolean(props.disabledReason)}
-              aria-label={props.isFavorite ? gt("Remove from favorites") : gt("Add to favorites")}
+              aria-label={props.isFavorite ? gt`Remove from favorites` : gt`Add to favorites`}
             >
               <StarIcon
                 className={cn("size-4 sm:size-3", props.isFavorite && "fill-current text-warning")}
               />
             </Button>
           }
-          label={props.isFavorite ? gt("Remove from favorites") : gt("Add to favorites")}
+          label={props.isFavorite ? gt`Remove from favorites` : gt`Add to favorites`}
           align="center"
         />
         {/* A hint, not a key chip: it shows on the row you are about to pick. */}

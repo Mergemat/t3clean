@@ -26,7 +26,7 @@ export function TerminalContextInlineChip(props: TerminalContextInlineChipProps)
         kind="terminal"
         icon={<TerminalIcon />}
         label={label}
-        accessibleLabel={gt("Terminal excerpt, {label}", { label })}
+        accessibleLabel={gt`Terminal excerpt, ${{ label }}`}
       >
         <div className="overflow-hidden rounded-row border border-border/70 bg-background/80">
           <div className="flex items-center gap-2 px-2 py-2">
@@ -36,13 +36,13 @@ export function TerminalContextInlineChip(props: TerminalContextInlineChipProps)
             </span>
             <span className="ml-auto shrink-0 text-ink-2 text-meta">
               {lineStart === lineEnd
-                ? gt("Line {lineStart}", { lineStart })
-                : gt("Lines {lineStart}–{lineEnd}", { lineStart, lineEnd })}
+                ? gt`Line ${{ lineStart }}`
+                : gt`Lines ${{ lineStart }}–${{ lineEnd }}`}
             </span>
           </div>
           <pre
             className="max-h-80 overflow-auto whitespace-pre bg-muted p-2 font-mono text-ink-1 text-meta leading-relaxed outline-none tab-4 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-            aria-label={gt("Captured terminal output")}
+            aria-label={gt`Captured terminal output`}
             tabIndex={0}
           >
             {text}
@@ -59,17 +59,12 @@ export function TerminalContextInlineChip(props: TerminalContextInlineChipProps)
       icon={<TerminalIcon />}
       label={label}
       aria-label={
-        expired
-          ? gt("Terminal excerpt, {label}, expired", { label })
-          : gt("Terminal excerpt, {label}", { label })
+        expired ? gt`Terminal excerpt, ${{ label }}, expired` : gt`Terminal excerpt, ${{ label }}`
       }
       data-terminal-context-expired={expired ? "true" : undefined}
       tooltip={
         expired
-          ? gt(
-              "Terminal context expired. Remove and re-add {label} to include it in your message.",
-              { label },
-            )
+          ? gt`Terminal context expired. Remove and re-add ${{ label }} to include it in your message.`
           : detailsMode === "none"
             ? undefined
             : text

@@ -130,22 +130,54 @@ it("keeps a model in place when it is shown again after disabling all", async ()
   const order = models.map((model) => model.slug);
   expect(rowSlugs(screen.container)).toEqual(order);
 
-  const toggle = screen.getByRole("switch", { name: "Show Model C in the model picker" });
-  await toggle.click();
-  await expect.element(toggle).toBeChecked();
+  await screen.getByRole("button", { name: "Show Model C in the model picker" }).click();
+  const hide = screen.getByRole("button", { name: "Hide Model C in the model picker" });
+  await expect.element(hide).toBeInTheDocument();
 
   expect(rowSlugs(screen.container)).toEqual(order);
 });
 
 it("regroups the list when all models are disabled and enabled again", async () => {
   await using screen = await render(<StatefulModelsSection />);
-  const toggle = screen.getByRole("switch", { name: "Show Model C in the model picker" });
-  await toggle.click();
-  await expect.element(toggle).toBeChecked();
+  await screen.getByRole("button", { name: "Show Model C in the model picker" }).click();
+  const hide = screen.getByRole("button", { name: "Hide Model C in the model picker" });
+  await expect.element(hide).toBeInTheDocument();
 
   await screen.getByRole("button", { name: "Disable all" }).click();
   await screen.getByRole("button", { name: "Enable all" }).click();
-  await expect.element(toggle).toBeChecked();
+  await expect.element(hide).toBeInTheDocument();
 
   expect(rowSlugs(screen.container)).toEqual(models.map((model) => model.slug));
+});
+
+it("saves the custom model editor on Enter in text inputs without affecting IME or buttons", async () => {
+  const onChange = vi.fn(async () => true);
+  const kept = { slug: "kept-model", name: "kept-model", capabilities: null };
+  await using screen = await render(
+    section({ onChange, models: [{ ...kept, isCustom: true }], customModels: [kept] }),
+  );
+  const edit = screen.getByRole("button", { name: "Edit kept-model", exact: true });
+  const displayName = screen.getByRole("textbox", { name: "Display name", exact: true });
+  await userEvent.click(edit);
+  await userEvent.fill(displayName, "Renamed");
+  for (const init of [{ isComposing: true, keyCode: 13 }, { keyCode: 229 }]) {
+    await act(() => {
+      const event = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, ...init });
+      displayName.element().dispatchEvent(event);
+    });
+  }
+  expect(onChange).not.toHaveBeenCalled();
+  await expect.element(displayName).toBeInTheDocument();
+  (screen.getByRole("button", { name: "Cancel", exact: true }).element() as HTMLElement).focus();
+  await userEvent.keyboard("{Enter}");
+  await expect.element(displayName).not.toBeInTheDocument();
+  expect(onChange).not.toHaveBeenCalled();
+
+  await userEvent.click(edit);
+  await userEvent.fill(displayName, "Renamed");
+  await userEvent.keyboard("{Enter}");
+  await expect.element(displayName).not.toBeInTheDocument();
+  expect(onChange).toHaveBeenCalledExactlyOnceWith([
+    expect.objectContaining({ slug: "kept-model", name: "Renamed" }),
+  ]);
 });

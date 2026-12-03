@@ -24,6 +24,7 @@ const buttonVariants = cva(
         sm: "h-8 gap-2 px-3",
         default: "h-9 gap-2 px-4",
         lg: "h-10 gap-2 px-6",
+        "sm-touch": "h-11 gap-2 px-3 sm:h-8",
         "icon-xs": "size-6 [&_svg:not([class*='size-'])]:size-3",
         "icon-sm": "size-8",
         icon: "size-9",
@@ -44,6 +45,8 @@ const buttonVariants = cva(
           "border-0 text-ink-2 [:hover,[data-pressed]]:bg-tint-2 [:hover,[data-pressed]]:text-ink-1",
         "ghost-destructive":
           "border-0 text-ink-2 [:hover,[data-pressed]]:bg-tint-2 [:hover,[data-pressed]]:text-destructive",
+        "ghost-warning":
+          "text-current [&_svg:not([class*='text-'])]:text-current border-transparent text-warning-foreground/64 [:hover,[data-pressed]]:bg-warning/24 [:hover,[data-pressed]]:text-warning-foreground",
         glass: "level-float text-ink-1",
         link: "border-0 underline-offset-4 [:hover,[data-pressed]]:underline",
         "media-close": "level-float text-ink-1",

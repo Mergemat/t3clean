@@ -152,7 +152,7 @@ function CopyErrorButton({ text }: { text: string }) {
     },
   });
   const gt = useGT();
-  const label = isCopied ? gt("Copied error") : gt("Copy error");
+  const label = isCopied ? gt`Copied error` : gt`Copy error`;
 
   return (
     <SharedTooltipTrigger
@@ -184,8 +184,8 @@ function ToastExpandableSection({
 }) {
   const [open, setOpen] = useState(false);
   const gt = useGT();
-  const expandLabel = labels.expand ?? gt("Show details");
-  const collapseLabel = labels.collapse ?? gt("Hide details");
+  const expandLabel = labels.expand ?? gt`Show details`;
+  const collapseLabel = labels.collapse ?? gt`Hide details`;
 
   return (
     <div className="min-w-0">
@@ -239,8 +239,8 @@ function ToastDescriptionAndExpandable({
     );
   }
 
-  const expandLabel = labels.expand ?? gt("Show details");
-  const collapseLabel = labels.collapse ?? gt("Hide details");
+  const expandLabel = labels.expand ?? gt`Show details`;
+  const collapseLabel = labels.collapse ?? gt`Hide details`;
 
   const toggle = () => setOpen((v) => !v);
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -408,7 +408,7 @@ function ToastBodyContent({
         <div
           className={cn(
             "flex items-center gap-2",
-            stackedActionLayout ? "w-full justify-end" : "shrink-0",
+            stackedActionLayout ? "w-full flex-wrap justify-end" : "shrink-0",
           )}
         >
           {copyErrorText !== null ? <CopyErrorButton text={copyErrorText} /> : null}
@@ -555,6 +555,14 @@ function ThreadToastVisibleAutoDismiss({
   return null;
 }
 
+const consumeToastEscape: NonNullable<Toast.Root.Props["onKeyDown"]> = (event) => {
+  if (event.key !== "Escape" || !event.currentTarget.contains(document.activeElement)) return;
+  if (event.defaultPrevented || event.nativeEvent.isComposing || event.keyCode === 229)
+    return event.preventBaseUIHandler();
+  event.preventDefault();
+  event.nativeEvent.stopPropagation();
+};
+
 function ToastProvider({ children, position = "top-right", ...props }: ToastProviderProps) {
   return (
     <Toast.Provider toastManager={toastManager} {...props}>
@@ -587,7 +595,7 @@ function Toasts({ position }: { position: ToastPosition }) {
   return (
     <Toast.Portal data-slot="toast-portal">
       <Toast.Viewport
-        aria-label={gt("Notifications", { $context: "screen reader name of the toast area" })}
+        aria-label={gt({ context: "screen reader name of the toast area" })`Notifications`}
         className={cn(
           "fixed z-100 mx-auto flex w-(--viewport-inset) max-w-90",
           "data-[position*=top]:top-(--workspace-topbar-height) data-[position*=top]:mt-2 sm:data-[position*=top]:mt-6",
@@ -634,6 +642,7 @@ function Toasts({ position }: { position: ToastPosition }) {
               data-position={position}
               data-slot="toast"
               key={toast.id}
+              onKeyDown={toast.transitionStatus === "ending" ? undefined : consumeToastEscape}
               style={
                 {
                   "--toast-index": visibleIndex,
@@ -656,7 +665,7 @@ function Toasts({ position }: { position: ToastPosition }) {
               />
               <div className={toastCornerDismissClass}>
                 <button
-                  aria-label={gt("Dismiss notification")}
+                  aria-label={gt`Dismiss notification`}
                   className={toastCornerOrbClass}
                   data-slot="toast-close"
                   // An icon-xs button: the size and variant give it the system's 6 corner.
@@ -745,6 +754,7 @@ function AnchoredToasts() {
                     "level-float relative max-w-64 overflow-visible text-balance text-popover-foreground text-meta transition data-ending-style:scale-98 data-starting-style:scale-98 data-ending-style:opacity-0 data-starting-style:opacity-0",
                   )}
                   data-slot="toast-popup"
+                  onKeyDown={toast.transitionStatus === "ending" ? undefined : consumeToastEscape}
                   toast={toast}
                 >
                   {tooltipStyle ? (
@@ -755,7 +765,7 @@ function AnchoredToasts() {
                     <>
                       <div className={toastCornerDismissClass}>
                         <button
-                          aria-label={gt("Dismiss notification")}
+                          aria-label={gt`Dismiss notification`}
                           className={toastCornerOrbClass}
                           data-slot="toast-close"
                           data-size="icon-xs"

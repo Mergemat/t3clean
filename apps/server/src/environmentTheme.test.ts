@@ -676,7 +676,7 @@ describe("environment theme", () => {
         const missing = yield* themes.remove("nightfall").pipe(Effect.flip);
         assert.match(missing.message, /not a published theme/);
       }),
-      selected,
+      { selected },
     );
   });
 

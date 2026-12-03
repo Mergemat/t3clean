@@ -9,7 +9,7 @@ import {
 import { resolveSnoozePreset, snoozePresetId } from "@t3tools/client-runtime/state/thread-settled";
 import * as Equal from "effect/Equal";
 import * as Schema from "effect/Schema";
-import { msg, T, useGT, useLocale, useMessages } from "gt-react";
+import { msg, T, useGT, useLocale, useMessages, plural, type Msg, part } from "gt-react";
 import { PlusIcon, XIcon } from "lucide-react";
 
 import { useNowMinute } from "../../hooks/useNowMinute";
@@ -29,6 +29,7 @@ import {
 } from "../ui/number-field";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
 import { Toggle, ToggleGroup } from "../ui/toggle-group";
+import { commitNumberFieldOnEnter } from "./commitNumberFieldOnEnter";
 import { SettingResetButton, SettingsRow } from "./settingsLayout";
 import { useSearchableSetting } from "./settingsSearch";
 import {
@@ -39,14 +40,16 @@ import {
 
 const UNIT_MINUTES = { minutes: 1, hours: 60, days: 24 * 60 } as const;
 type DurationUnit = keyof typeof UNIT_MINUTES;
-const UNIT_LABELS: Record<DurationUnit, string> = {
-  minutes: msg("{count, plural, one {minute} other {minutes}}"),
-  hours: msg("{count, plural, one {hour} other {hours}}"),
-  days: msg("{count, plural, one {day} other {days}}"),
+const UNIT_LABELS: Record<DurationUnit, (values: { count: number }) => string | Msg> = {
+  minutes: ({ count }: { count: number }) =>
+    msg`${plural({ count }, { one: "minute", other: "minutes" })}`,
+  hours: ({ count }: { count: number }) =>
+    msg`${plural({ count }, { one: "hour", other: "hours" })}`,
+  days: ({ count }: { count: number }) => msg`${plural({ count }, { one: "day", other: "days" })}`,
 };
 
-const WHEN_LABELS: Record<"after" | "today" | "tomorrow", string> = {
-  after: msg("In", { $context: "snooze for a duration, as in: In 2 hours" }),
+const WHEN_LABELS: Record<"after" | "today" | "tomorrow", string | Msg> = {
+  after: msg({ context: "snooze for a duration, as in: In 2 hours" })`In`,
   today: msg("Today"),
   tomorrow: msg("Tomorrow"),
 };
@@ -63,7 +66,7 @@ const WEEKDAY_DATES: Record<Exclude<SnoozePresetDay, "today" | "tomorrow">, Date
 
 function whenLabel(
   value: "after" | SnoozePresetDay,
-  resolve: (message: string) => string,
+  resolve: (message: string | Msg) => string,
   locale: string | undefined,
 ): string {
   if (value === "after" || value === "today" || value === "tomorrow") {
@@ -103,7 +106,7 @@ function nextCandidate(presets: ReadonlyArray<SnoozePresetSetting>): SnoozePrese
 }
 
 // Row order is only display order, so it does not make a list differ from the defaults.
-function sameSnoozePresets(
+export function sameSnoozePresets(
   left: ReadonlyArray<SnoozePresetSetting>,
   right: ReadonlyArray<SnoozePresetSetting>,
 ) {
@@ -205,8 +208,12 @@ export function SnoozePresetsRow() {
         <Button
           variant="ghost-muted"
           size="xs"
-          disabled={presets.length >= MAX_SNOOZE_PRESETS}
-          onClick={() => save([...presets, nextCandidate(presets)], [...keys, ...freshKeys(1)])}
+          aria-disabled={presets.length >= MAX_SNOOZE_PRESETS || undefined}
+          onClick={
+            presets.length >= MAX_SNOOZE_PRESETS
+              ? undefined
+              : () => save([...presets, nextCandidate(presets)], [...keys, ...freshKeys(1)])
+          }
         >
           <PlusIcon />
           <T>Add option</T>
@@ -215,7 +222,7 @@ export function SnoozePresetsRow() {
       resetAction={
         !mixed && sameSnoozePresets(presets, DEFAULT_SNOOZE_PRESETS) ? null : (
           <SettingResetButton
-            ariaLabel={gt("Reset snooze options to default")}
+            ariaLabel={gt`Reset snooze options to default`}
             onClick={() => {
               const sorted = sortSnoozeRows(
                 DEFAULT_SNOOZE_PRESETS,
@@ -264,12 +271,12 @@ function SnoozePresetList(props: {
   const seenWakes = new Set<string>();
   const previews = props.presets.map((preset) => {
     const resolved = resolveSnoozePreset(preset, now, formatTime, m, locale);
-    if (resolved === null) return { tone: "muted", text: gt("Passed for today") } as const;
+    if (resolved === null) return { tone: "muted", text: gt`Passed for today` } as const;
     if (seenIds.has(resolved.id)) {
-      return { tone: "muted", text: gt("Duplicate of an option above") } as const;
+      return { tone: "muted", text: gt`Duplicate of an option above` } as const;
     }
     if (seenWakes.has(resolved.snoozedUntil)) {
-      return { tone: "muted", text: gt("Same time as an option above") } as const;
+      return { tone: "muted", text: gt`Same time as an option above` } as const;
     }
     seenIds.add(resolved.id);
     seenWakes.add(resolved.snoozedUntil);
@@ -292,6 +299,8 @@ function SnoozePresetList(props: {
         return (
           <div
             key={props.keys[index]}
+            role="group"
+            aria-label={gt`Snooze option ${{ number: index + 1 }}`}
             className="group/snooze relative flex h-8 items-center gap-2 rounded-row px-2 transition-colors hover:bg-foreground/4 has-data-popup-open:bg-foreground/8"
           >
             <Popover
@@ -301,7 +310,7 @@ function SnoozePresetList(props: {
               }}
             >
               <PopoverTrigger
-                aria-label={gt("Edit snooze option {label}", { label })}
+                aria-label={gt`Edit snooze option ${{ label }}`}
                 render={
                   <button
                     type="button"
@@ -331,7 +340,7 @@ function SnoozePresetList(props: {
               <Button
                 variant="ghost-muted"
                 size="icon-xs"
-                aria-label={gt("Remove snooze option {number}", { number: index + 1 })}
+                aria-label={gt`Remove snooze option ${{ number: index + 1 }}`}
                 onClick={() => props.onRemove(index)}
               >
                 <XIcon />
@@ -351,18 +360,16 @@ function describeSnoozePreset(
   locale: string | undefined,
 ): string {
   if (preset.kind === "at") {
-    return gt("{day} at {time}", { day: whenLabel(preset.day, m, locale), time: preset.time });
+    return gt`${{ day: whenLabel(preset.day, m, locale) }} at ${{ time: preset.time }}`;
   }
   const { amount, unit } = splitMinutes(preset.minutes);
   if (unit === "days") {
-    return gt("{count, plural, one {In {count} day} other {In {count} days}}", { count: amount });
+    return gt`${plural({ count: amount }, { one: part`In ${{ count: amount }} day`, other: part`In ${{ count: amount }} days` })}`;
   }
   if (unit === "hours") {
-    return gt("{count, plural, one {In {count} hour} other {In {count} hours}}", { count: amount });
+    return gt`${plural({ count: amount }, { one: part`In ${{ count: amount }} hour`, other: part`In ${{ count: amount }} hours` })}`;
   }
-  return gt("{count, plural, one {In {count} minute} other {In {count} minutes}}", {
-    count: amount,
-  });
+  return gt`${plural({ count: amount }, { one: part`In ${{ count: amount }} minute`, other: part`In ${{ count: amount }} minutes` })}`;
 }
 
 const DAY_VALUES = SnoozePresetDay.literals;
@@ -394,7 +401,7 @@ function SnoozePresetFields(props: {
   return (
     <div className="flex w-72 flex-col gap-2 p-2">
       <ToggleGroup
-        aria-label={gt("When")}
+        aria-label={gt`When`}
         // Every line of the float runs edge to edge, so its controls share one right edge.
         className="w-full *:flex-1"
         value={[preset.kind]}
@@ -405,7 +412,7 @@ function SnoozePresetFields(props: {
       >
         <Toggle value="after">{m(WHEN_LABELS.after)}</Toggle>
         <Toggle value="at">
-          {gt("At", { $context: "snooze until a time of day, as in: At 09:00" })}
+          {gt({ context: "snooze until a time of day, as in: At 09:00" })`At`}
         </Toggle>
       </ToggleGroup>
       {preset.kind === "after" ? (
@@ -424,7 +431,7 @@ function SnoozePresetFields(props: {
               if (isSnoozePresetDay(value)) onChange({ ...preset, day: value });
             }}
           >
-            <SelectTrigger size="sm" aria-label={gt("Day")}>
+            <SelectTrigger size="sm" aria-label={gt`Day`}>
               <SelectValue />
             </SelectTrigger>
             <SelectPopup>
@@ -440,7 +447,7 @@ function SnoozePresetFields(props: {
             size="sm"
             type="time"
             className="w-28 shrink-0"
-            aria-label={gt("Time", { $context: "time of day" })}
+            aria-label={gt({ context: "time of day" })`Time`}
             value={preset.time}
             onChange={(event) => {
               if (/^\d{2}:\d{2}$/.test(event.target.value)) {
@@ -492,22 +499,13 @@ function DurationFields(props: { minutes: number; onChange: (minutes: number) =>
         }}
       >
         <NumberFieldGroup>
-          <NumberFieldDecrement aria-label={gt("Decrease")} />
-          <NumberFieldInput
-            aria-label={gt("Amount")}
-            // Base UI commits on blur but not on Enter; refocus so keyboard users stay put.
-            onKeyDown={(event) => {
-              if (event.key !== "Enter") return;
-              const input = event.currentTarget;
-              input.blur();
-              input.focus();
-            }}
-          />
-          <NumberFieldIncrement aria-label={gt("Increase")} />
+          <NumberFieldDecrement aria-label={gt`Decrease`} />
+          <NumberFieldInput aria-label={gt`Amount`} onKeyDown={commitNumberFieldOnEnter} />
+          <NumberFieldIncrement aria-label={gt`Increase`} />
         </NumberFieldGroup>
       </NumberField>
       <ToggleGroup
-        aria-label={gt("Unit", { $context: "unit of time" })}
+        aria-label={gt({ context: "unit of time" })`Unit`}
         className="flex-1 *:flex-1"
         value={[unit]}
         onValueChange={(next) => {
@@ -518,9 +516,9 @@ function DurationFields(props: { minutes: number; onChange: (minutes: number) =>
           }
         }}
       >
-        <Toggle value="minutes">{gt("min", { $context: "minutes, abbreviated" })}</Toggle>
-        <Toggle value="hours">{m(UNIT_LABELS.hours, { count: amount })}</Toggle>
-        <Toggle value="days">{m(UNIT_LABELS.days, { count: amount })}</Toggle>
+        <Toggle value="minutes">{gt({ context: "minutes, abbreviated" })`min`}</Toggle>
+        <Toggle value="hours">{m(UNIT_LABELS.hours({ count: amount }))}</Toggle>
+        <Toggle value="days">{m(UNIT_LABELS.days({ count: amount }))}</Toggle>
       </ToggleGroup>
     </div>
   );

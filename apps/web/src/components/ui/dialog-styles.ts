@@ -21,7 +21,8 @@ type DialogSize = keyof typeof DIALOG_SIZE_CLASS;
 /* A dialog is a float (16): what it holds (rows, fields, buttons: 8) sits one step in, so the
    corners are concentric, and text sits on its rows' text edge, one step further. */
 const DIALOG_HEADER_CLASS = "flex flex-col gap-1 px-4 pt-4 pb-2";
-const DIALOG_FOOTER_CLASS = "flex flex-col-reverse gap-2 p-2 sm:flex-row sm:justify-end";
+const DIALOG_FOOTER_CLASS =
+  "flex flex-col-reverse gap-2 p-2 sm:flex-row sm:flex-wrap sm:justify-end";
 const DIALOG_TITLE_CLASS = "wrap-anywhere text-heading font-medium text-ink-1";
 
 const DIALOG_MOBILE_SHEET_CLASS =
