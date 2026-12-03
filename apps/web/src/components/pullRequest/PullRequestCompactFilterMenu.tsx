@@ -29,11 +29,7 @@ export function PullRequestCompactFilterMenu<Value extends string>({
   return (
     <Menu>
       <MenuTrigger
-        render={
-          <SidebarHeaderIconButton
-            label={gt("{label}: {value}", { label, value: current.label })}
-          />
-        }
+        render={<SidebarHeaderIconButton label={gt`${{ label }}: ${{ value: current.label }}`} />}
       >
         {triggerIcon}
       </MenuTrigger>

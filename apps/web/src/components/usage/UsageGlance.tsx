@@ -65,7 +65,7 @@ export function UsageGlance({ now }: { now: number }) {
                       {details?.label ?? window.label}
                     </span>
                     <span className="shrink-0 tabular-nums text-ink-1">
-                      {gt("{percent}% left", { percent: left })}
+                      {gt`${{ percent: left }}% left`}
                     </span>
                   </div>
                   <div className="h-1 overflow-hidden rounded-full bg-tint-1">

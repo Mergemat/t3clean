@@ -37,7 +37,7 @@ export function ProjectActionsList({
             <span className="min-w-0 truncate">{script.name}</span>
             {script.runOnWorktreeCreate ? (
               <span className="shrink-0 rounded-row border border-border/60 px-2 py-px text-meta font-normal text-ink-2">
-                {gt("setup", { $context: "badge, action runs when a worktree is created" })}
+                {gt({ context: "badge, action runs when a worktree is created" })`setup`}
               </span>
             ) : null}
             {script.runOnSettle ? (
@@ -60,7 +60,7 @@ export function ProjectActionsList({
               <Button
                 size="icon-xs"
                 variant="ghost-muted"
-                aria-label={gt("Edit {name}", { name: script.name })}
+                aria-label={gt`Edit ${{ name: script.name }}`}
                 disabled={disabled}
                 onClick={() => onEdit(script)}
               >

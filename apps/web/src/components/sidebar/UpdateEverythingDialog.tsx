@@ -1,7 +1,7 @@
 import { useAtomValue } from "@effect/atom-react";
 import { EnvironmentId } from "@t3tools/contracts";
 import { Atom } from "effect/reactivity";
-import { msg, T, useGT, useMessages } from "gt-react";
+import { msg, T, useGT, useMessages, plural, part, Var } from "gt-react";
 import { Fragment, type RefObject, useRef } from "react";
 
 import { environmentThreadShells } from "~/state/threads";
@@ -42,6 +42,8 @@ interface UpdateEverythingDialogProps {
   readonly open: boolean;
   readonly onOpenChange: (open: boolean) => void;
   readonly version: string | null;
+  /** `version` is where servers move to; this app has no update in this run. */
+  readonly serversOnly?: boolean;
   readonly rows: ReadonlyArray<UpdateEverythingRow>;
   readonly restarts: ReadonlyArray<RestartingMachine>;
   readonly onConfirm: () => void;
@@ -92,6 +94,7 @@ const APP_LABELS = {
 
 function UpdateEverythingDialogContent({
   version,
+  serversOnly = false,
   rows,
   restarts,
   onConfirm,
@@ -125,137 +128,175 @@ function UpdateEverythingDialogContent({
   const restarting = new Set(restarts.map((machine) => machine.environmentId));
   const updating = rows.filter((row) => row.app !== null || row.providers.length > 0);
   const skipped = rows.filter((row) => row.skipped !== null);
+  const hasNothingToUpdate = title === undefined && updating.length === 0;
+  const hasBody = notes.length > 0 || updating.length > 0 || skipped.length > 0;
 
   return (
     <>
       <AlertDialogHeader className="shrink-0">
         <AlertDialogTitle>
           {title ??
-            gt("{count, plural, one {Update {count} machine?} other {Update {count} machines?}}", {
-              count: updating.length,
-            })}
+            (updating.length === 0
+              ? checking
+                ? gt`Checking for updates…`
+                : skipped.length > 0
+                  ? gt`Nothing to update`
+                  : gt`Up to date`
+              : gt`${plural(
+                  { count: updating.length },
+                  {
+                    one: part`Update ${{ count: updating.length }} machine?`,
+                    other: part`Update ${{ count: updating.length }} machines?`,
+                  },
+                )}`)}
         </AlertDialogTitle>
         {/* Only what the rows don't say: which T3 Code version, and whether more may come. */}
-        {version !== null || checking ? (
+        {!hasNothingToUpdate && (version !== null || checking) ? (
           <AlertDialogDescription>
-            {version !== null ? (
+            {version === null ? null : serversOnly ? (
+              <T>
+                Servers to{" "}
+                <span className="font-mono text-meta">
+                  <Var>{version}</Var>
+                </span>
+              </T>
+            ) : (
               <>
                 T3 Code <span className="font-mono text-meta">{version}</span>
               </>
-            ) : null}
+            )}
             {version !== null && checking ? " · " : null}
-            {checking ? gt("Checking for more…") : null}
+            {checking ? gt`Checking for more…` : null}
           </AlertDialogDescription>
         ) : null}
       </AlertDialogHeader>
-      <ScrollArea scrollFade>
-        {/* A dialog body: rows one step in, their text on the title's edge (DESIGN.md 12). */}
-        <div className="flex flex-col gap-1 px-2 pb-2">
-          {notes.map((note) => (
-            <p key={note} className="px-2 text-ink-2 text-meta">
-              {note}
-            </p>
-          ))}
-          {/* Rows to the eye, a table to a screen reader: each value keeps its column. */}
-          <div role="table" aria-label={gt("Machines to update")} className="flex flex-col gap-1">
-            <div role="row" className="sr-only">
-              <span role="columnheader">
-                <T>Machine</T>
-              </span>
-              <span role="columnheader">T3 Code</span>
-              <span role="columnheader">
-                <T>Providers</T>
-              </span>
-              <span role="columnheader">
-                <T>Running threads</T>
-              </span>
-            </div>
-            {updating.map((row) => (
-              <div
-                key={row.environmentId ?? "this-app"}
-                role="row"
-                className="flex min-h-8 items-center gap-6 rounded-row px-2 text-body"
-              >
-                <span role="cell" className="min-w-0 flex-1">
-                  <span className="sr-only">{row.label}</span>
-                  <MiddleTruncate value={row.label} aria-hidden />
-                </span>
-                <span className="flex min-w-0 shrink-0 flex-wrap items-baseline justify-end gap-x-2 text-right text-ink-2">
-                  <span role="cell" className="whitespace-nowrap empty:hidden">
-                    {row.app !== null ? m(APP_LABELS[row.app]) : null}
-                    {row.app === "this-app"
-                      ? gt(", restarts last", { $context: "follows 'This app'" })
-                      : null}
-                  </span>
-                  {/* Provider names wrap between names, never inside one. */}
-                  <span role="cell" className="empty:hidden">
-                    {row.providers.map((provider, index) => (
-                      <Fragment key={provider}>
-                        <span className="whitespace-nowrap">{provider}</span>
-                        {index < row.providers.length - 1 ? ", " : null}
-                      </Fragment>
-                    ))}
-                  </span>
-                  <span role="cell" className="empty:hidden">
-                    {row.environmentId !== null && restarting.has(row.environmentId) ? (
-                      <RunningThreads environmentId={row.environmentId} />
-                    ) : null}
-                  </span>
-                </span>
-              </div>
+      {hasBody ? (
+        <ScrollArea scrollFade>
+          {/* A dialog body: rows one step in, their text on the title's edge (DESIGN.md 12). */}
+          <div className="flex flex-col gap-1 px-2 pb-2">
+            {notes.map((note) => (
+              <p key={note} className="px-2 text-ink-2 text-meta">
+                {note}
+              </p>
             ))}
-          </div>
-          {skipped.length > 0 ? (
-            <>
-              <div className="flex h-8 items-end px-2 pb-1 text-meta font-medium text-ink-2">
-                <T>Skipped</T>
-              </div>
-              {skipped.map((row) => (
-                <div
-                  key={row.environmentId ?? "this-app"}
-                  className="flex min-h-8 items-center gap-6 rounded-row px-2 text-body text-ink-2"
-                >
-                  <span className="min-w-0 flex-1">
-                    <MiddleTruncate value={row.label} />
+            {/* Rows to the eye, a table to a screen reader: each value keeps its column. */}
+            {updating.length > 0 ? (
+              <div role="table" aria-label={gt`Machines to update`} className="flex flex-col gap-1">
+                <div role="row" className="sr-only">
+                  <span role="columnheader">
+                    <T>Machine</T>
                   </span>
-                  <span className="wrap-anywhere text-right">{row.skipped}</span>
+                  <span role="columnheader">T3 Code</span>
+                  <span role="columnheader">
+                    <T>Providers</T>
+                  </span>
+                  <span role="columnheader">
+                    <T>Running threads</T>
+                  </span>
                 </div>
-              ))}
-            </>
-          ) : null}
-        </div>
-      </ScrollArea>
+                {updating.map((row) => (
+                  <div
+                    key={row.environmentId ?? "this-app"}
+                    role="row"
+                    className="flex min-h-8 items-center gap-6 rounded-row px-2 text-body"
+                  >
+                    <span role="cell" className="min-w-0 flex-1">
+                      <span className="sr-only">{row.label}</span>
+                      <MiddleTruncate value={row.label} aria-hidden />
+                    </span>
+                    <span className="flex min-w-0 shrink-0 flex-wrap items-baseline justify-end gap-x-2 text-right text-ink-2">
+                      <span role="cell" className="whitespace-nowrap empty:hidden">
+                        {row.app !== null ? m(APP_LABELS[row.app]) : null}
+                        {row.app === "this-app"
+                          ? gt({ context: "follows 'This app'" })`, restarts last`
+                          : null}
+                      </span>
+                      {/* Provider names wrap between names, never inside one. */}
+                      <span role="cell" className="empty:hidden">
+                        {row.providers.map((provider, index) => (
+                          <Fragment key={provider}>
+                            <span className="whitespace-nowrap">{provider}</span>
+                            {index < row.providers.length - 1 ? ", " : null}
+                          </Fragment>
+                        ))}
+                      </span>
+                      <span role="cell" className="empty:hidden">
+                        {row.environmentId !== null && restarting.has(row.environmentId) ? (
+                          <RunningThreads environmentId={row.environmentId} />
+                        ) : null}
+                      </span>
+                    </span>
+                  </div>
+                ))}
+              </div>
+            ) : null}
+            {skipped.length > 0 ? (
+              <>
+                <div className="flex h-8 items-end px-2 pb-1 text-meta font-medium text-ink-2">
+                  <T>Skipped</T>
+                </div>
+                {skipped.map((row) => (
+                  <div
+                    key={row.environmentId ?? "this-app"}
+                    className="flex min-h-8 items-center gap-6 rounded-row px-2 text-body text-ink-2"
+                  >
+                    <span className="min-w-0 flex-1">
+                      <MiddleTruncate value={row.label} />
+                    </span>
+                    <span className="wrap-anywhere text-right">{row.skipped}</span>
+                  </div>
+                ))}
+              </>
+            ) : null}
+          </div>
+        </ScrollArea>
+      ) : null}
       <AlertDialogFooter>
         {disabledReason !== null ? (
-          <p className="self-center text-body max-sm:order-1 max-sm:text-center sm:mr-auto">
+          <p className="self-center text-body max-sm:order-1 max-sm:text-center sm:flex-1">
             {disabledReason}
           </p>
         ) : running > 0 ? (
-          <p className="self-center text-ink-2 text-body max-sm:order-1 max-sm:text-center sm:mr-auto">
+          <p className="self-center text-ink-2 text-body max-sm:order-1 max-sm:text-center sm:flex-1">
             {stopped === 0
-              ? gt(
-                  "{count, plural, one {{count} running thread will be interrupted and can resume after the restart.} other {{count} running threads will be interrupted and can resume after the restart.}}",
+              ? gt`${plural(
                   { count: running },
-                )
+                  {
+                    one: part`${{ count: running }} running thread will be interrupted and can resume after the restart.`,
+                    other: part`${{ count: running }} running threads will be interrupted and can resume after the restart.`,
+                  },
+                )}`
               : continuing === 0
-                ? gt(
-                    "{count, plural, one {{count} running thread will be interrupted.} other {{count} running threads will be interrupted.}}",
+                ? gt`${plural(
                     { count: running },
-                  )
-                : `${gt(
-                    "{count, plural, one {{count} running thread will be interrupted.} other {{count} running threads will be interrupted.}}",
+                    {
+                      one: part`${{ count: running }} running thread will be interrupted.`,
+                      other: part`${{ count: running }} running threads will be interrupted.`,
+                    },
+                  )}`
+                : `${gt`${plural(
                     { count: running },
-                  )} ${gt(
-                    "{count, plural, one {{count} can resume after the restart.} other {{count} can resume after the restart.}}",
+                    {
+                      one: part`${{ count: running }} running thread will be interrupted.`,
+                      other: part`${{ count: running }} running threads will be interrupted.`,
+                    },
+                  )}`} ${gt`${plural(
                     { count: continuing },
-                  )}`}
+                    {
+                      one: part`${{ count: continuing }} can resume after the restart.`,
+                      other: part`${{ count: continuing }} can resume after the restart.`,
+                    },
+                  )}`}`}
           </p>
         ) : null}
         <AlertDialogClose ref={cancelRef} render={<Button variant="outline" disabled={busy} />}>
           <T>Cancel</T>
         </AlertDialogClose>
-        <Button disabled={disabledReason !== null || busy} onClick={onConfirm}>
-          {confirmLabel ?? gt("Update", { $context: "verb, confirms the update" })}
+        <Button
+          disabled={disabledReason !== null || busy || hasNothingToUpdate}
+          onClick={onConfirm}
+        >
+          {confirmLabel ?? gt({ context: "verb, confirms the update" })`Update`}
         </Button>
       </AlertDialogFooter>
     </>
@@ -267,7 +308,13 @@ function RunningThreads({ environmentId }: { readonly environmentId: Environment
   const gt = useGT();
   return count > 0 ? (
     <span className="whitespace-nowrap text-warning">
-      {gt("{count, plural, one {{count} running} other {{count} running}}", { count })}
+      {gt`${plural(
+        { count: count },
+        {
+          one: part`${{ count }} running`,
+          other: part`${{ count }} running`,
+        },
+      )}`}
     </span>
   ) : null;
 }

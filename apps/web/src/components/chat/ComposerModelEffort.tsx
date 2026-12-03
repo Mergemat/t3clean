@@ -121,8 +121,8 @@ export function describeComposerEffort(
       ? null
       : reasoning.type === "boolean"
         ? reasoning.currentValue === true
-          ? resolve(msg("{option} On", { option: reasoning.label }))
-          : resolve(msg("{option} Off", { option: reasoning.label }))
+          ? resolve(msg`${{ option: reasoning.label }} On`)
+          : resolve(msg`${{ option: reasoning.label }} Off`)
         : ultrathink
           ? "Ultrathink"
           : (getProviderOptionCurrentLabel(
@@ -211,12 +211,12 @@ function ColumnRow(props: {
       <span className="min-w-0 flex-1 truncate">{props.label}</span>
       {props.selected ? (
         props.isDefault ? (
-          <span className="sr-only">{gt("Default", { $context: "marks the default option" })}</span>
+          <span className="sr-only">{gt({ context: "marks the default option" })`Default`}</span>
         ) : null
       ) : props.isDefault ? (
         // Shown on the row you point at; the column stays as narrow as its levels.
         <span className="text-ink-2 text-meta opacity-0 group-hover/level:opacity-100 group-focus-visible/level:opacity-100">
-          {gt("Default", { $context: "marks the default option" })}
+          {gt({ context: "marks the default option" })`Default`}
         </span>
       ) : null}
     </>
@@ -328,9 +328,7 @@ function EffortRows(props: { control: ColumnControl; traits: TraitsSelection; lo
           <ColumnRow
             key={String(value)}
             label={
-              value
-                ? gt("On", { $context: "option state" })
-                : gt("Off", { $context: "option state" })
+              value ? gt({ context: "option state" })`On` : gt({ context: "option state" })`Off`
             }
             selected={(control.descriptor.currentValue === true) === value}
             tabStop={(control.descriptor.currentValue === true) === value}
@@ -469,7 +467,7 @@ function OptionMenuRow(props: {
                 </span>
                 {choice.isDefault ? (
                   <span className="text-ink-2 text-meta">
-                    {gt("Default", { $context: "marks the default option" })}
+                    {gt({ context: "marks the default option" })`Default`}
                   </span>
                 ) : null}
               </span>
@@ -494,9 +492,7 @@ function OptionSwitchRow(props: {
     <label className={cn(OPTION_ROW, "has-focus-visible:bg-tint-2")}>
       <OptionRowText
         label={descriptor.label}
-        value={
-          checked ? gt("On", { $context: "option state" }) : gt("Off", { $context: "option state" })
-        }
+        value={checked ? gt({ context: "option state" })`On` : gt({ context: "option state" })`Off`}
       />
       <Switch
         size="sm"
@@ -536,8 +532,8 @@ export function ComposerEffortColumn(props: { traits: TraitsSelectionInput | nul
         <div className="nest-text flex h-8 items-center font-medium text-ink-2 text-meta">
           {controls?.effort?.descriptor.label ??
             (controls?.others.length
-              ? gt("Options", { $context: "heading for model options" })
-              : gt("Effort", { $context: "heading for reasoning effort levels" }))}
+              ? gt({ context: "heading for model options" })`Options`
+              : gt({ context: "heading for reasoning effort levels" })`Effort`)}
         </div>
       </div>
       {/* pt-item puts the first level on the same line as the first model. */}
@@ -574,9 +570,9 @@ function SpeedControl(props: { traits: TraitsSelectionInput }) {
         {
           id: "standard",
           speed: "Standard",
-          label: gt("Standard", { $context: "response speed" }),
+          label: gt({ context: "response speed" })`Standard`,
         },
-        { id: "fast", speed: "Fast", label: gt("Fast", { $context: "response speed" }) },
+        { id: "fast", speed: "Fast", label: gt({ context: "response speed" })`Fast` },
       ];
   const value = speedSelect
     ? traits.selectValue(speedSelect)
@@ -651,11 +647,14 @@ function PermissionsMenu(props: {
 }) {
   const gt = useGT();
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
   const current = props.options.find((option) => option.mode === props.runtimeMode);
   if (!current) return null;
   const CurrentIcon = current.icon;
   return (
     <Menu
+      open={menuOpen}
+      onOpenChange={setMenuOpen}
       onOpenChangeComplete={(open) => {
         if (open) focusCheckedPermission(triggerRef.current);
       }}
@@ -666,7 +665,7 @@ function PermissionsMenu(props: {
             ref={triggerRef}
             type="button"
             data-composer-permissions-trigger
-            aria-label={gt("Permissions: {mode}", { mode: current.label })}
+            aria-label={gt`Permissions: ${{ mode: current.label }}`}
             className="ms-auto flex h-8 cursor-pointer items-center gap-2 rounded-row px-2 text-ink-2 text-body outline-none hover:bg-tint-2 hover:text-ink-1 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset data-popup-open:bg-tint-2 data-popup-open:text-ink-1"
           />
         }
@@ -675,7 +674,29 @@ function PermissionsMenu(props: {
         {current.label}
         <ChevronUpIcon aria-hidden="true" className="size-4" />
       </MenuTrigger>
-      <MenuPopup side="top" align="end" {...composerFloatingLayerProps}>
+      <MenuPopup
+        side="top"
+        align="end"
+        {...composerFloatingLayerProps}
+        onBlur={(event) => {
+          // Base UI skips focus-out dismissal when focus returns to the pre-open trigger.
+          if (
+            event.relatedTarget instanceof Node &&
+            !event.currentTarget.contains(event.relatedTarget) &&
+            !triggerRef.current?.contains(event.relatedTarget)
+          ) {
+            setMenuOpen(false);
+          }
+        }}
+        onKeyDown={(event) => {
+          const modified = event.shiftKey || event.altKey || event.ctrlKey || event.metaKey;
+          if (event.key !== "Tab" || modified) return;
+          // Tab past the last footer item hits the popover's guard and focuses its trigger.
+          event.preventDefault();
+          setMenuOpen(false);
+          triggerRef.current?.focus();
+        }}
+      >
         <ComposerPermissionsSection
           runtimeMode={props.runtimeMode}
           runtimeModeOptions={props.options}

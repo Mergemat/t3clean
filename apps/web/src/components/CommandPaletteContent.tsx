@@ -10,12 +10,9 @@ import { Command, CommandFooter, CommandInput, CommandPanel } from "./ui/command
  */
 function claimFocusInOpenDialog(input: HTMLInputElement) {
   const active = input.ownerDocument.activeElement;
-  if (
-    active === null ||
-    active === input.ownerDocument.body ||
-    input.closest('[role="dialog"]')?.contains(active)
-  ) {
-    input.focus();
+  const dialog = input.closest<HTMLElement>('[role="dialog"]');
+  if (active === null || active === input.ownerDocument.body || dialog?.contains(active)) {
+    (input.disabled ? dialog : input)?.focus();
   }
 }
 
@@ -61,7 +58,7 @@ export function CommandPaletteContent({
 }: CommandPaletteContentProps) {
   const gt = useGT();
   // Callers pass translated labels, so plain Select is matched in the viewer's language.
-  const showsEnter = footerActionLabel !== undefined && footerActionLabel !== gt("Select");
+  const showsEnter = footerActionLabel !== undefined && footerActionLabel !== gt`Select`;
   return (
     <div className="contents" data-testid={testId}>
       <Command {...commandProps}>

@@ -1,4 +1,4 @@
-import { T, useGT, useMessages } from "gt-react";
+import { T, useGT, useMessages, select } from "gt-react";
 import { BookmarkIcon, CheckIcon, PlusIcon } from "lucide-react";
 import { useId, useState } from "react";
 import type * as Schema from "effect/Schema";
@@ -73,10 +73,13 @@ export function SavedViewsMenu<Preferences extends Stored, Stored, Encoded>({
   if (selectedView && selectedId !== selectedView.id) setSelectedId(selectedView.id);
   const modified = selectedView !== undefined && !kind.matches(selectedView, preferences);
   const nameError = editor ? savedViewNameError(editor.name, views, editor.id, messages) : null;
-  const savedViewsLabel = gt(
-    "{list, select, pullRequest {Saved pull request views} other {Saved issue views}}",
+  const savedViewsLabel = gt`${select(
     { list: kind.list },
-  );
+    {
+      pullRequest: "Saved pull request views",
+      other: "Saved issue views",
+    },
+  )}`;
 
   function persist(
     update: (current: ReadonlyArray<SavedView<Stored>>) => ReadonlyArray<SavedView<Stored>>,
@@ -100,13 +103,14 @@ export function SavedViewsMenu<Preferences extends Stored, Stored, Encoded>({
     }
     toastManager.add({
       type: "error",
-      title: gt(
-        "{list, select, pullRequest {Could not save PR views} other {Could not save issue views}}",
+      title: gt`${select(
         { list: kind.list },
-      ),
-      description: gt(
-        "Local storage is unavailable or full. Try again after freeing space or allowing storage.",
-      ),
+        {
+          pullRequest: "Could not save PR views",
+          other: "Could not save issue views",
+        },
+      )}`,
+      description: gt`Local storage is unavailable or full. Try again after freeing space or allowing storage.`,
     });
     return false;
   }
@@ -130,8 +134,8 @@ export function SavedViewsMenu<Preferences extends Stored, Stored, Encoded>({
       setEditor((current) => (current ? { name: current.name } : null));
       toastManager.add({
         type: "error",
-        title: gt("This saved view was removed"),
-        description: gt("Your name has been kept. Save it as a new view or cancel."),
+        title: gt`This saved view was removed`,
+        description: gt`Your name has been kept. Save it as a new view or cancel.`,
       });
       return;
     }
@@ -148,12 +152,11 @@ export function SavedViewsMenu<Preferences extends Stored, Stored, Encoded>({
             <SidebarHeaderIconButton
               label={
                 selectedView
-                  ? gt("{label}: {name}", {
-                      label: savedViewsLabel,
+                  ? gt`${{ label: savedViewsLabel }}: ${{
                       name: modified
-                        ? gt("{name}, modified", { name: selectedView.name })
+                        ? gt`${{ name: selectedView.name }}, modified`
                         : selectedView.name,
-                    })
+                    }}`
                   : savedViewsLabel
               }
             />
@@ -239,12 +242,20 @@ export function SavedViewsMenu<Preferences extends Stored, Stored, Encoded>({
             <DialogHeader>
               <DialogTitle>
                 {editor?.id
-                  ? gt("{list, select, pullRequest {Rename PR view} other {Rename issue view}}", {
-                      list: kind.list,
-                    })
-                  : gt("{list, select, pullRequest {Save PR view} other {Save issue view}}", {
-                      list: kind.list,
-                    })}
+                  ? gt`${select(
+                      { list: kind.list },
+                      {
+                        pullRequest: "Rename PR view",
+                        other: "Rename issue view",
+                      },
+                    )}`
+                  : gt`${select(
+                      { list: kind.list },
+                      {
+                        pullRequest: "Save PR view",
+                        other: "Save issue view",
+                      },
+                    )}`}
               </DialogTitle>
               <DialogDescription>
                 <T>Save your search, filters, and sort order on this device.</T>

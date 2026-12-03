@@ -22,15 +22,15 @@ export type PullRequestRowTarget = Pick<
 /** The one word the list says about a pull request's state, worst first. */
 function useStatusWord(entry: EnvironmentPullRequestEntry) {
   const gt = useGT();
-  if (entry.isDraft) return { label: gt("Draft"), className: "text-ink-3" };
+  if (entry.isDraft) return { label: gt`Draft`, className: "text-ink-3" };
   if (entry.checksState === "failing")
-    return { label: gt("Checks failing"), className: "text-destructive-foreground" };
+    return { label: gt`Checks failing`, className: "text-destructive-foreground" };
   if (entry.reviewDecision === "changes-requested")
-    return { label: gt("Changes requested"), className: "text-warning-foreground" };
-  if (entry.checksState === "pending") return { label: gt("Checks running"), className: "" };
-  if (entry.reviewDecision === "approved") return { label: gt("Approved"), className: "" };
+    return { label: gt`Changes requested`, className: "text-warning-foreground" };
+  if (entry.checksState === "pending") return { label: gt`Checks running`, className: "" };
+  if (entry.reviewDecision === "approved") return { label: gt`Approved`, className: "" };
   if (entry.reviewDecision === "review-required")
-    return { label: gt("Review required"), className: "" };
+    return { label: gt`Review required`, className: "" };
   return null;
 }
 

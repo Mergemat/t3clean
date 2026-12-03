@@ -98,8 +98,8 @@ function CustomSnoozeDialog() {
             if (!snoozedUntil) {
               setError(
                 mode === "date"
-                  ? gt("Choose a valid date and time in the future.")
-                  : gt("Enter a positive duration."),
+                  ? gt`Choose a valid date and time in the future.`
+                  : gt`Enter a positive duration.`,
               );
               return;
             }
@@ -117,7 +117,7 @@ function CustomSnoozeDialog() {
           <DialogPanel>
             <div className="flex flex-col gap-2">
               <ToggleGroup
-                aria-label={gt("Schedule type")}
+                aria-label={gt`Schedule type`}
                 className="w-full *:flex-1"
                 value={[mode]}
                 onValueChange={(next) => {
@@ -148,7 +148,7 @@ function CustomSnoozeDialog() {
                         })}
                         <CalendarIcon className="ms-auto size-4 text-ink-2" />
                       </PopoverTrigger>
-                      <PopoverPopup align="end" aria-label={gt("Choose snooze date")}>
+                      <PopoverPopup align="end" aria-label={gt`Choose snooze date`}>
                         <Calendar
                           mode="single"
                           required
@@ -193,14 +193,14 @@ function CustomSnoozeDialog() {
                     }}
                   >
                     <NumberFieldGroup>
-                      <NumberFieldDecrement aria-label={gt("Decrease duration")} />
+                      <NumberFieldDecrement aria-label={gt`Decrease duration`} />
                       <NumberFieldInput id={`${id}-amount`} required />
-                      <NumberFieldIncrement aria-label={gt("Increase duration")} />
+                      <NumberFieldIncrement aria-label={gt`Increase duration`} />
                     </NumberFieldGroup>
                   </NumberField>
                   <Select
                     value={unit}
-                    items={{ minutes: gt("Minutes"), hours: gt("Hours"), days: gt("Days") }}
+                    items={{ minutes: gt`Minutes`, hours: gt`Hours`, days: gt`Days` }}
                     onValueChange={(value) => {
                       if (value === "minutes" || value === "hours" || value === "days")
                         setUnit(value);
@@ -208,7 +208,7 @@ function CustomSnoozeDialog() {
                     }}
                   >
                     <SelectTrigger
-                      aria-label={gt("Unit", { $context: "unit of time" })}
+                      aria-label={gt({ context: "unit of time" })`Unit`}
                       className="w-28 min-w-0"
                     >
                       <SelectValue />

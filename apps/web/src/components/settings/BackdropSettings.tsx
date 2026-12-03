@@ -41,11 +41,11 @@ export function BackdropSettings() {
   return (
     <SettingsSection
       id={searchableSetting("dither-backdrop").id}
-      title={gt("Backdrop")}
+      title={gt`Backdrop`}
       headerAction={
         isDefault ? null : (
           <SettingResetButton
-            ariaLabel={gt("Reset backdrop")}
+            ariaLabel={gt`Reset backdrop`}
             onClick={() =>
               updateSettings({
                 ditherBackdropEnabled: DEFAULT_UNIFIED_SETTINGS.ditherBackdropEnabled,
@@ -58,12 +58,12 @@ export function BackdropSettings() {
     >
       <div
         role="group"
-        aria-label={gt("Backdrop")}
+        aria-label={gt`Backdrop`}
         className="grid w-full gap-1"
         style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 8rem), 1fr))" }}
       >
         <BackdropTile
-          label={gt("None")}
+          label={gt`None`}
           selected={current === null}
           onSelect={() => updateSettings({ ditherBackdropEnabled: false })}
         />

@@ -1,12 +1,12 @@
 import { formatPercent } from "@t3tools/shared/usageFormat";
-import { useMessages } from "gt-react";
+import { useMessages, type Msg } from "gt-react";
 import type { ReactNode } from "react";
 
 import { PageSection } from "../WindowPage";
 import { UsageDot, UsageLine } from "./UsageRow";
 
 export interface ShareSegment {
-  readonly label: string;
+  readonly label: string | Msg;
   readonly value: number;
   readonly color: string;
 }
@@ -32,7 +32,7 @@ export function UsageShareBar({
     <PageSection title={label} actions={aside}>
       {visible.map((segment) => (
         <UsageLine
-          key={segment.label}
+          key={m(segment.label)}
           lead={<UsageDot color={segment.color} />}
           title={m(segment.label)}
           share={segment.value / total}

@@ -6,10 +6,15 @@ import { cn } from "~/lib/utils";
 
 const alertVariants = cva("relative rounded-box border px-4 py-3 text-card-foreground text-body", {
   defaultVariants: {
+    size: "default",
     surface: "default",
     variant: "default",
   },
   variants: {
+    size: {
+      default: "",
+      compact: "px-3 py-2 text-xs [&_[data-slot=alert-description]]:gap-2",
+    },
     surface: {
       default: "",
       glass: "alert-tint",
@@ -50,6 +55,7 @@ function alertChildSlot(child: React.ReactElement): string | undefined {
 function Alert({
   className,
   variant,
+  size,
   surface,
   controlAlignment = "center",
   children,
@@ -79,7 +85,7 @@ function Alert({
 
   return (
     <div
-      className={cn(alertVariants({ surface, variant }), className)}
+      className={cn(alertVariants({ size, surface, variant }), className)}
       data-slot="alert"
       data-variant={variant ?? "default"}
       role="alert"
@@ -87,7 +93,7 @@ function Alert({
     >
       <div
         className={cn(
-          "flex gap-2",
+          "flex flex-wrap gap-2",
           controlAlignment === "first-line" ? "items-start" : "items-center",
           controlAlignment === "first-line" &&
             action.length > 0 &&
@@ -106,11 +112,16 @@ function Alert({
             {icon}
           </div>
         )}
-        {content.length > 0 && <div className="flex min-w-0 flex-1 flex-col">{content}</div>}
+        {content.length > 0 && (
+          // oxlint-disable-next-line shadcn/no-arbitrary-values -- leave space for the icon before wrapping the action on narrow alerts.
+          <div className="flex min-w-0 grow basis-[min(10rem,calc(100%-1.5rem))] flex-col">
+            {content}
+          </div>
+        )}
         {action.length > 0 && (
           <div
             className={cn(
-              "flex shrink-0 items-center",
+              "ml-auto flex shrink-0 items-center",
               controlAlignment === "first-line" ? "h-lh self-start" : "self-center",
             )}
           >
