@@ -9,11 +9,12 @@ import { Link } from "@tanstack/react-router";
 import { T, useGT, Var } from "gt-react";
 import { useState } from "react";
 
-import { appAtomRegistry } from "~/rpc/atomRegistry";
+import { useOwnerWindow } from "~/lib/ownerWindow";
 import { useEnvironmentMachines } from "~/state/environments";
 import { useEnvironmentQuery } from "~/state/query";
-import { threadHandoffDialogThreadAtom, threadHandoffEnvironment } from "~/state/threadHandoff";
+import { threadHandoffDialog, threadHandoffEnvironment } from "~/state/threadHandoff";
 import { useAtomCommand } from "~/state/use-atom-command";
+import { DialogWindow } from "../DialogWindow";
 import { EnvironmentMachineIcon } from "../EnvironmentMachineIcon";
 import { Button } from "../ui/button";
 import {
@@ -31,14 +32,13 @@ import { useHandoffProject } from "./useHandoffProject";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 
 export function ThreadHandoffDialogHost() {
-  const threadRef = useAtomValue(threadHandoffDialogThreadAtom);
-  if (threadRef === null) return null;
+  const request = useAtomValue(threadHandoffDialog.atom);
+  if (request === null) return null;
+  const close = () => threadHandoffDialog.close(request);
   return (
-    <ThreadHandoffDialog
-      key={`${threadRef.environmentId}:${threadRef.threadId}`}
-      threadRef={threadRef}
-      onClose={() => appAtomRegistry.set(threadHandoffDialogThreadAtom, null)}
-    />
+    <DialogWindow key={request.id} onWindowClosed={close}>
+      <ThreadHandoffDialog threadRef={request.threadRef} onClose={close} />
+    </DialogWindow>
   );
 }
 
@@ -50,6 +50,7 @@ function ThreadHandoffDialog({
   readonly onClose: () => void;
 }) {
   const gt = useGT();
+  const view = useOwnerWindow();
   const machines = useEnvironmentMachines();
   const targets = useEnvironmentQuery(
     threadHandoffEnvironment.options({
@@ -115,18 +116,25 @@ function ThreadHandoffDialog({
         </DialogHeader>
         <DialogPanel>
           {targets.data === null && targets.error === null ? (
-            <p className="flex items-center gap-2 text-muted-foreground text-sm">
+            <p className="flex items-center gap-2 text-ink-2 text-body">
               <Spinner size="sm" />
               <T>Asking linked machines…</T>
             </p>
           ) : targets.data === null ? (
-            <p role="alert" className="text-destructive text-sm">
+            <p role="alert" className="text-destructive text-body">
               {targets.error}
             </p>
           ) : options.length === 0 ? (
-            <p className="text-muted-foreground text-sm">
+            <p className="text-ink-2 text-body">
               {gt`This machine has no linked machines.`}{" "}
-              <Link to="/settings/connections" className="underline" onClick={onClose}>
+              <Link
+                to="/settings/connections"
+                className="underline"
+                onClick={() => {
+                  if (view !== window) void window.desktopBridge?.revealWindow();
+                  onClose();
+                }}
+              >
                 {gt`Link one in Settings`}
               </Link>
             </p>
@@ -139,25 +147,25 @@ function ThreadHandoffDialog({
               {options.map((option) => (
                 <label
                   key={option.environmentId}
-                  className="flex items-start gap-2.5 text-sm has-data-disabled:text-muted-foreground"
+                  className="flex items-start gap-2 text-body has-data-disabled:text-ink-2"
                 >
                   <Radio
-                    className="mt-0.5"
+                    className=""
                     value={option.environmentId}
                     disabled={option.reason !== null && !option.projectSelectionRequired}
                   />
-                  <span className="flex min-w-0 flex-col gap-0.5">
-                    <span className="flex min-w-0 items-center gap-1.5 font-medium">
+                  <span className="flex min-w-0 flex-col">
+                    <span className="flex min-w-0 items-center gap-2 font-medium">
                       <EnvironmentMachineIcon
                         kind={machines.get(option.environmentId) ?? "server"}
-                        className="size-3.5 shrink-0"
+                        className="size-4 shrink-0"
                       />
                       <span className="truncate">
                         <Var>{option.label}</Var>
                       </span>
                     </span>
                     {option.reason === null ? null : (
-                      <span className="text-muted-foreground text-xs">{option.reason}</span>
+                      <span className="text-ink-2 text-meta">{option.reason}</span>
                     )}
                   </span>
                 </label>

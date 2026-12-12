@@ -1,5 +1,5 @@
 import { formatPercent } from "@t3tools/shared/usageFormat";
-import { useMessages, type Msg } from "gt-react";
+import { useLocale, useMessages, type Msg } from "gt-react";
 import type { ReactNode } from "react";
 
 import { PageSection } from "../WindowPage";
@@ -24,6 +24,7 @@ export function UsageShareBar({
   readonly aside?: ReactNode;
 }) {
   const m = useMessages();
+  const locale = useLocale();
   const visible = segments.filter((segment) => segment.value > 0);
   const total = visible.reduce((sum, segment) => sum + segment.value, 0);
   if (total <= 0) return null;
@@ -38,7 +39,7 @@ export function UsageShareBar({
           share={segment.value / total}
           color={segment.color}
           value={format(segment.value)}
-          shareLabel={formatPercent(segment.value / total)}
+          shareLabel={formatPercent(segment.value / total, undefined, locale)}
         />
       ))}
     </PageSection>

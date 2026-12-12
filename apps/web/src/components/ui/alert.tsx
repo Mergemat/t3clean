@@ -13,7 +13,7 @@ const alertVariants = cva("relative rounded-box border px-4 py-3 text-card-foreg
   variants: {
     size: {
       default: "",
-      compact: "px-3 py-2 text-xs [&_[data-slot=alert-description]]:gap-2",
+      compact: "px-3 py-2 text-meta [&_[data-slot=alert-description]]:gap-2",
     },
     surface: {
       default: "",

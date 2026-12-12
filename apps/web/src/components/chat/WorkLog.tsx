@@ -77,7 +77,8 @@ function WorkLogLine({ icon, label, trailing, wrapLabel, ...lineProps }: RowCont
         <div
           className={cn(
             "min-w-0 flex-1 text-ink-2",
-            !wrapLabel && "truncate [&_*]:whitespace-nowrap",
+            // A wrapped label with no spaces still has to break, or the lane clips it unmarked.
+            wrapLabel ? "wrap-anywhere" : "truncate [&_*]:whitespace-nowrap",
           )}
         >
           {label}
@@ -182,7 +183,7 @@ export function WorkLogDetails({
           : kind === "panel"
             ? "ms-1 mb-2 pb-2"
             : kind === "compact-panel"
-              ? "ms-1 my-0.5"
+              ? "ms-1"
               : "ms-1 mt-1",
       )}
       onClick={(event) => event.stopPropagation()}

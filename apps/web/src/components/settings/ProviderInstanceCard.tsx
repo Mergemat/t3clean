@@ -118,12 +118,14 @@ type EnvironmentDraftRow = {
   readonly valueRedacted?: boolean;
 };
 
+let savedEnvironmentVariableRowId = 0;
+
 function makeEnvironmentDraftRow(
   variable: ProviderInstanceEnvironmentVariable,
-  index: number,
+  id: string,
 ): EnvironmentDraftRow {
   return {
-    id: `${index}:${variable.name}`,
+    id,
     name: variable.name,
     value: variable.value,
     sensitive: variable.sensitive,
@@ -140,8 +142,22 @@ function environmentRowBlocksPublish(row: EnvironmentDraftRow): boolean {
   );
 }
 
-const toEnvironmentDraftRows = (environment: ReadonlyArray<ProviderInstanceEnvironmentVariable>) =>
-  environment.map(makeEnvironmentDraftRow);
+// A reseed gives each variable the id of the next unclaimed row with its current name, so another
+// tab's edit neither remounts a row mid-typing nor hands its typed value to another variable.
+function toEnvironmentDraftRows(
+  environment: ReadonlyArray<ProviderInstanceEnvironmentVariable>,
+  previousRows: ReadonlyArray<EnvironmentDraftRow> = [],
+) {
+  const unclaimed = [...previousRows];
+  return environment.map((variable) => {
+    const match = unclaimed.findIndex((row) => row.name === variable.name);
+    const [previous] = match < 0 ? [] : unclaimed.splice(match, 1);
+    return makeEnvironmentDraftRow(
+      variable,
+      previous?.id ?? `saved-env-${savedEnvironmentVariableRowId++}`,
+    );
+  });
+}
 
 function environmentValuesEqual(
   left: ProviderInstanceEnvironmentVariable["value"],
@@ -188,7 +204,7 @@ function nextConfigBlobWithValue(
   return base;
 }
 
-export function deriveProviderModelsForDisplay(input: {
+function deriveProviderModelsForDisplay(input: {
   readonly liveModels: ReadonlyArray<ServerProviderModel> | undefined;
   readonly customModels: ReadonlyArray<CustomModelDefinition>;
 }): ReadonlyArray<ServerProviderModel> {
@@ -271,8 +287,8 @@ function ProviderVersionUpdateAction(props: {
         <p
           aria-live="polite"
           className={cn(
-            "text-xs leading-snug wrap-anywhere",
-            problem ? "text-warning" : "text-muted-foreground",
+            "text-meta leading-snug wrap-anywhere",
+            problem ? "text-warning" : "text-ink-2",
           )}
         >
           {progress ?? problem}
@@ -427,7 +443,7 @@ export function ProviderEnvironmentSection(props: {
     storedDraft,
     props.environment,
     providerEnvironmentsEqual,
-    toEnvironmentDraftRows,
+    (environment) => toEnvironmentDraftRows(environment, storedDraft.rows),
   );
   if (draft.rows !== storedDraft.rows) {
     // Keep rows the server never acknowledged, even across an external reseed.
@@ -1246,7 +1262,7 @@ export function ProviderInstanceCard({
         render={
           <button
             type="button"
-            className="relative isolate flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-row transition-colors outline-none hover:bg-foreground/9 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring aria-pressed:bg-foreground/8"
+            className="relative isolate flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-row transition-colors outline-none hover:bg-foreground/9 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring aria-pressed:bg-foreground/8 forced-colors:aria-pressed:outline-2 forced-colors:aria-pressed:outline-solid forced-colors:aria-pressed:-outline-offset-2"
             onClick={onSelect}
             aria-label={gt`Select ${{ provider: displayName }}`}
             aria-pressed={selected}

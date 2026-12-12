@@ -30,7 +30,11 @@ function IssueRowImpl({
   return (
     <SidebarItemCard
       selected={selected}
-      className={selected ? "overflow-anchor-none" : undefined}
+      className={
+        selected
+          ? "overflow-anchor-none forced-colors:outline-2 forced-colors:outline-solid forced-colors:-outline-offset-2"
+          : undefined
+      }
       icon={<tracker.Icon aria-label={tracker.providerName} />}
       place={entry.scope}
       updatedAt={entry.updatedAt}

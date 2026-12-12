@@ -33,8 +33,8 @@ export function ThreadDetailsTasks({
   const count = (
     <span
       className={cn(
-        "text-2xs font-medium tabular-nums",
-        done === plan.steps.length ? "text-success-foreground" : "text-muted-foreground",
+        "text-meta font-medium tabular-nums",
+        done === plan.steps.length ? "text-success-foreground" : "text-ink-2",
       )}
     >
       {done}/{plan.steps.length}
@@ -43,10 +43,15 @@ export function ThreadDetailsTasks({
 
   if (compact) {
     return (
-      <ThreadDetailsSection headingId="thread-details-tasks-heading" title={gt`Tasks`}>
-        <div className="flex h-6 min-w-0 items-center gap-2 px-2.5 text-xs">
-          <span className="shrink-0 text-muted-foreground">{gt`Tasks`}</span>
-          <span className="min-w-0 flex-1 truncate text-foreground/80">
+      <ThreadDetailsSection
+        headingId="thread-details-tasks-heading"
+        title={gt`Tasks`}
+        showHeading={false}
+        data-thread-details-compact-rows
+      >
+        <div className="flex h-6 min-w-0 items-center gap-2 px-2 text-meta">
+          <span className="shrink-0 text-ink-2">{gt`Tasks`}</span>
+          <span className="min-w-0 flex-1 truncate text-ink-2">
             {current?.text ?? gt`All done`}
           </span>
           {count}
@@ -79,21 +84,22 @@ export function ThreadDetailsTasks({
         </Button>
       }
     >
-      <ul data-thread-details-task-list className="flex max-h-48 flex-col overflow-y-auto text-xs">
-        {!expanded && !current ? (
-          <li className="px-2.5 py-1 text-muted-foreground/60">{gt`All done`}</li>
-        ) : null}
+      <ul
+        data-thread-details-task-list
+        className="flex max-h-48 flex-col overflow-y-auto text-meta"
+      >
+        {!expanded && !current ? <li className="px-2 py-1 text-ink-3">{gt`All done`}</li> : null}
         {(expanded ? plan.steps : current ? [current] : []).map((step) => (
-          <li key={step.id} className="flex min-w-0 items-start gap-2 px-2.5 py-1">
+          <li key={step.id} className="flex min-w-0 items-start gap-2 px-2 py-1">
             <span
               aria-hidden
               className={cn(
-                "flex h-4 shrink-0 items-center [&>svg]:size-3.5",
+                "flex h-4 shrink-0 items-center [&>svg]:size-4",
                 step.status === "completed"
                   ? "text-success"
                   : step.status === "running"
                     ? "text-primary"
-                    : "text-muted-foreground/40",
+                    : "text-ink-3",
               )}
             >
               {step.status === "completed" ? (
@@ -108,17 +114,17 @@ export function ThreadDetailsTasks({
               className={cn(
                 "min-w-0 flex-1 wrap-anywhere",
                 step.status === "completed"
-                  ? "text-muted-foreground/60"
+                  ? "text-ink-3"
                   : step.status === "running"
-                    ? "text-foreground/90"
-                    : "text-muted-foreground",
+                    ? "text-ink-1"
+                    : "text-ink-2",
               )}
             >
               <span className="sr-only">{m(STATUS_LABEL[step.status])}: </span>
               {step.text}
             </span>
             {step.durationMs !== undefined ? (
-              <span className="shrink-0 text-3xs/4 text-muted-foreground/50 tabular-nums">
+              <span className="shrink-0 text-meta text-ink-3 tabular-nums">
                 {formatDuration(step.durationMs, m)}
               </span>
             ) : null}

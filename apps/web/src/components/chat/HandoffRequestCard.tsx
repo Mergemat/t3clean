@@ -53,7 +53,7 @@ export function HandoffRequestCard(props: {
   return (
     <WorkLogRow
       data-v2-item-type={props.item.type}
-      icon={<Icon className="size-3.5 text-icon-muted" aria-hidden />}
+      icon={<Icon className="size-4 text-ink-3" aria-hidden />}
       label={
         <>
           {m(TITLE)} · {display.label}
@@ -193,14 +193,14 @@ function PendingHandoffRequest(props: {
     <section
       data-v2-item-type={item.type}
       aria-label={m(TITLE)}
-      className="flex min-w-0 flex-col gap-3 rounded-xl border border-border/60 bg-card p-4"
+      className="flex min-w-0 flex-col gap-2 level-chat rounded-box p-4"
     >
       <div className="flex min-w-0 flex-col gap-1">
-        <h3 className="flex items-center gap-1.5 text-sm font-medium text-foreground">
-          <MonitorUpIcon className="size-3.5 shrink-0 text-icon-muted" aria-hidden />
+        <h3 className="flex items-center gap-2 text-body font-medium text-ink-1">
+          <MonitorUpIcon className="size-4 shrink-0 text-ink-3" aria-hidden />
           <T>Move this thread to another machine?</T>
         </h3>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-meta text-ink-2">
           <T>
             It moves with its conversation and its code, uncommitted changes included. This copy
             becomes read-only.
@@ -243,7 +243,7 @@ function PendingHandoffRequest(props: {
       </Select>
       {toLink !== undefined ? (
         <div className="flex min-w-0 flex-col gap-2">
-          <p className="text-xs text-muted-foreground">
+          <p className="text-meta text-ink-2">
             {gt`This machine is not linked to ${{ machine: toLink.label }} yet. Moving the thread links them first, with a code this device creates there. Choose what agents here may do there.`}
           </p>
           <LinkAccessPicker value={access} onChange={setAccess} disabled={disabled} forWriting />
@@ -251,16 +251,16 @@ function PendingHandoffRequest(props: {
       ) : null}
       {project.picker}
       {needsProject && project.picker === null && project.clone === undefined ? (
-        <p className="text-xs text-muted-foreground">
+        <p className="text-meta text-ink-2">
           {chosen?.reason ?? gt`No project is available on this machine.`}
         </p>
       ) : null}
       {(error ?? targets.error) !== null ? (
-        <p role="alert" className="text-xs text-destructive">
+        <p role="alert" className="text-meta text-destructive">
           {error ?? targets.error}
         </p>
       ) : !canMove ? (
-        <p className="text-xs text-muted-foreground">
+        <p className="text-meta text-ink-2">
           <T>Only someone who can run agents on this machine can move it or decline.</T>
         </p>
       ) : null}

@@ -40,6 +40,7 @@ function useColorDrag(
     handlers: {
       onPointerDown(event: PointerEvent<HTMLDivElement>) {
         if (pointerId.current !== null || event.button !== 0) return;
+        event.preventDefault();
         pointerId.current = event.pointerId;
         (focusTarget?.current ?? event.currentTarget).focus({ preventScroll: true });
         event.currentTarget.setPointerCapture(event.pointerId);
@@ -119,7 +120,7 @@ export function ColorSaturationValuePlane({
       aria-label={gt`${{ label }} saturation and brightness`}
       role="group"
       className={cn(
-        "relative cursor-crosshair touch-none overflow-hidden bg-linear-to-r from-white to-transparent has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-inset has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-popover",
+        "relative cursor-crosshair touch-none overflow-hidden forced-color-adjust-none bg-linear-to-r from-white to-transparent has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-inset has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-popover",
         variant === "edge" ? "h-36 rounded-none" : "h-32 rounded-row",
         className,
       )}
@@ -171,7 +172,7 @@ export function ColorSaturationValuePlane({
           />
           <span
             aria-hidden
-            className="level-float rounded-row pointer-events-none invisible absolute bottom-2 left-2 z-10 px-2 py-1 text-meta text-popover-foreground peer-focus-visible:visible"
+            className="level-float rounded-row forced-color-adjust-auto pointer-events-none invisible absolute bottom-2 left-2 z-10 px-2 py-1 text-meta text-popover-foreground peer-focus-visible:visible"
           >
             {axisValueText}
           </span>
@@ -222,7 +223,7 @@ export function ColorHueSlider({
       aria-valuemin={0}
       aria-valuenow={Math.round(value)}
       className={cn(
-        "relative flex h-6 cursor-pointer touch-none items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-popover",
+        "relative flex h-6 cursor-pointer touch-none items-center rounded-full outline-none forced-color-adjust-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-popover",
         className,
       )}
       role="slider"

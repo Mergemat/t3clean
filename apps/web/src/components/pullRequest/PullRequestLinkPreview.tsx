@@ -17,6 +17,7 @@ import { RelativeTime } from "~/components/RelativeTime";
 import { pullRequestEnvironment, useSharedPullRequestSummary } from "~/state/pullRequests";
 import { useAtomQueryRunner } from "~/state/use-atom-query-runner";
 import { useEnvironmentQuery } from "~/state/query";
+import { textDirection } from "~/textDirection";
 
 import { PreviewCard, PreviewCardPopup, PreviewCardTrigger } from "../ui/preview-card";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
@@ -168,7 +169,10 @@ export function PullRequestLinkPreview({
                 ) : subject?.kind === "commit" ? (
                   <LinkedCommit commit={subject.commit} />
                 ) : (
-                  <p className="mt-1 text-body font-medium leading-snug text-ink-1 text-pretty">
+                  <p
+                    dir={textDirection(card.title)}
+                    className="mt-1 text-body font-medium leading-snug text-ink-1 text-pretty"
+                  >
                     {card.title}
                   </p>
                 )}
@@ -230,7 +234,10 @@ function LinkedComment({
         </span>
       </div>
       {subject.excerpt === null ? null : (
-        <p className="mt-2 line-clamp-4 text-meta leading-relaxed text-ink-1 text-pretty">
+        <p
+          dir={textDirection(subject.excerpt)}
+          className="mt-2 line-clamp-4 text-meta leading-relaxed text-ink-1 text-pretty"
+        >
           {subject.excerpt}
         </p>
       )}
@@ -246,7 +253,10 @@ function LinkedCommit({
   const author = commit.authors?.[0];
   return (
     <div className="mt-2 min-w-0">
-      <p className="text-body font-medium leading-snug text-ink-1 text-pretty">
+      <p
+        dir={textDirection(commit.messageHeadline)}
+        className="text-body font-medium leading-snug text-ink-1 text-pretty"
+      >
         {commit.messageHeadline}
       </p>
       <div className="mt-2 flex min-w-0 items-center gap-2 text-meta text-ink-2">

@@ -12,7 +12,7 @@ export function FilePasswordPrompt(props: {
   const status = useId();
   return (
     <form
-      className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 p-4"
+      className="flex min-h-0 flex-1 flex-col items-center justify-center gap-2 p-4"
       onSubmit={(event) => {
         event.preventDefault();
         event.stopPropagation();
@@ -22,7 +22,7 @@ export function FilePasswordPrompt(props: {
         if (typeof password === "string" && password.length > 0) props.onSubmit(password);
       }}
     >
-      <p id={status} role={props.incorrect ? "alert" : "status"} className="text-sm">
+      <p id={status} role={props.incorrect ? "alert" : "status"} className="text-body">
         {props.incorrect ? gt`Incorrect password. Try again.` : gt`This file requires a password.`}
       </p>
       <div className="flex w-full max-w-xs gap-2">

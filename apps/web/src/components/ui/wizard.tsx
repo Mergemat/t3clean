@@ -13,9 +13,7 @@ export function WizardPopup({
 }: Omit<ComponentProps<typeof DialogPopup>, "className" | "style">) {
   return (
     <DialogPopup {...props}>
-      <ScrollArea className="*:data-[slot=scroll-area-scrollbar]:data-[orientation=vertical]:my-2">
-        <div className="flex min-h-0 flex-col">{children}</div>
-      </ScrollArea>
+      <div className="flex min-h-0 flex-col overflow-x-clip">{children}</div>
     </DialogPopup>
   );
 }
@@ -93,7 +91,8 @@ export function WizardSteps({
               "flex w-full min-w-0 items-center gap-2 rounded-row px-3 py-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring max-sm:justify-center max-sm:px-2",
               onStepChange &&
                 "cursor-pointer hover:bg-tint-2 disabled:cursor-default disabled:hover:bg-transparent",
-              index === currentStep && "bg-tint-1 text-ink-1",
+              index === currentStep &&
+                "bg-tint-1 text-ink-1 forced-colors:bg-[Highlight]! forced-colors:text-[HighlightText]! forced-colors:forced-color-adjust-none forced-colors:[&_*]:text-[HighlightText]! forced-colors:[&_*]:bg-transparent!",
             )}
             aria-current={index === currentStep ? "step" : undefined}
             aria-label={
@@ -146,12 +145,13 @@ export function WizardPanel({
   return (
     <div
       data-slot="dialog-panel"
-      className={cn(
-        "min-w-0 space-y-4 bg-background/80 px-6 py-5 ring-1 ring-black/5 dark:bg-white/2 dark:ring-white/5",
-        className,
-      )}
+      className="flex min-h-0 min-w-0 flex-col bg-background/80 ring-1 ring-black/5 dark:bg-white/2 dark:ring-white/5"
     >
-      <AnimatedHeight holdHeight={holdHeight}>{children}</AnimatedHeight>
+      <ScrollArea observeContent>
+        <div className={cn("px-6 py-5", className)}>
+          <AnimatedHeight holdHeight={holdHeight}>{children}</AnimatedHeight>
+        </div>
+      </ScrollArea>
     </div>
   );
 }

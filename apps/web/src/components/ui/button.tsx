@@ -13,6 +13,7 @@ const buttonVariants = cva(
       variant: "default",
     },
     compoundVariants: [
+      { size: "xs", wrap: true, className: "min-h-6 py-1" },
       { size: "sm", wrap: true, className: "min-h-8 py-1" },
       { size: "default", wrap: true, className: "min-h-9 py-2" },
       { size: "lg", wrap: true, className: "min-h-10 py-2" },

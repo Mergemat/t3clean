@@ -158,21 +158,21 @@ function UsageAccessRows({
         return (
           <section key={environmentId} className="flex flex-col gap-2">
             {environments.length > 1 ? (
-              <h3 className="px-1 text-xs font-medium text-muted-foreground">
+              <h3 className="px-1 text-meta font-medium text-ink-2">
                 {group[0]?.prompt.environmentLabel}
               </h3>
             ) : null}
             <SettingsGroup>
               {group.map(({ prompt, key, label, accentColor }) => (
-                <div key={key} className="flex items-center gap-3 px-3.5 py-3">
+                <div key={key} className="flex items-center gap-2 px-4 py-4">
                   <ProviderInstanceIcon
                     driverKind={prompt.driver}
                     displayName={label}
                     accentColor={accentColor}
                   />
-                  <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <span className="text-sm font-medium">{label}</span>
-                    <span className="text-xs text-muted-foreground">
+                  <div className="flex min-w-0 flex-1 flex-col">
+                    <span className="text-body font-medium">{label}</span>
+                    <span className="text-meta text-ink-2">
                       {usageAccessReadsLabel(prompt.driver, m)}
                     </span>
                   </div>
@@ -230,13 +230,13 @@ export function UsageAccessQuestion({
   return (
     <section
       aria-labelledby="usage-access-title"
-      className="mx-auto flex min-h-[min(34rem,70vh)] w-full max-w-sm flex-col justify-center gap-5"
+      className="mx-auto flex min-h-(--usage-access-height) w-full max-w-sm flex-col justify-center gap-4"
     >
       <div className="flex flex-col gap-1">
-        <h2 id="usage-access-title" className="text-xl leading-snug font-semibold">
+        <h2 id="usage-access-title" className="text-title leading-snug font-semibold">
           <UsageAccessTitle />
         </h2>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-body text-ink-2">
           <UsageAccessIntro />
         </p>
       </div>

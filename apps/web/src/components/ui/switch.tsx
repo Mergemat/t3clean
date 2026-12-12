@@ -11,7 +11,7 @@ function Switch({
   return (
     <SwitchPrimitive.Root
       className={cn(
-        "inline-flex shrink-0 cursor-pointer items-center rounded-full p-1 outline-none transition duration-200 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background data-checked:bg-primary data-unchecked:bg-tint-2 data-disabled:cursor-not-allowed data-disabled:opacity-64 data-[mixed]:bg-tint-2",
+        "inline-flex shrink-0 cursor-pointer items-center rounded-full p-1 outline-none transition duration-200 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background data-checked:bg-primary data-unchecked:bg-tint-2 data-disabled:cursor-not-allowed data-disabled:opacity-64 data-[mixed]:bg-tint-2 forced-colors:border forced-colors:p-px forced-colors:data-checked:bg-[Highlight]",
         className,
       )}
       data-size={size}
@@ -23,7 +23,7 @@ function Switch({
     >
       <SwitchPrimitive.Thumb
         className={cn(
-          "pointer-events-none block shrink-0 origin-left in-[[role=switch]:active,[data-slot=label]:active,[data-slot=field-label]:active]:not-data-disabled:scale-x-110 bg-white shadow-knob dark:data-unchecked:bg-foreground/80 data-checked:origin-right",
+          "pointer-events-none block shrink-0 origin-left in-[[role=switch]:active,[data-slot=label]:active,[data-slot=field-label]:active]:not-data-disabled:scale-x-110 bg-white shadow-knob dark:data-unchecked:bg-foreground/80 data-checked:origin-right forced-colors:bg-[CanvasText]! forced-colors:data-checked:bg-[HighlightText]!",
           mixed && "opacity-70",
         )}
         data-slot="switch-thumb"

@@ -2,6 +2,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { SharedTooltipTrigger } from "./ui/shared-tooltip";
 import { TooltipPopup } from "./ui/tooltip";
 import { cn } from "~/lib/utils";
+import { textDirection } from "~/textDirection";
 
 const HOVER_CARD_CLASS_NAME = "max-w-80 text-left whitespace-normal";
 
@@ -47,7 +48,10 @@ export function ThreadHoverCard({
   return (
     <div className="flex min-w-0 max-w-80 flex-col gap-2">
       {title ? (
-        <div className="min-w-0 truncate text-meta leading-tight font-medium text-ink-1">
+        <div
+          className="min-w-0 truncate text-meta leading-tight font-medium text-ink-1"
+          dir={textDirection(title)}
+        >
           {title}
         </div>
       ) : null}
