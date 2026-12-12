@@ -147,7 +147,7 @@ export default function Presentation(props: {
               {failed[index] ? (
                 <p
                   role="status"
-                  className="absolute inset-0 flex items-center justify-center bg-background/80 p-4 text-xs text-foreground"
+                  className="absolute inset-0 flex items-center justify-center bg-background/80 p-4 text-meta text-ink-1"
                 >
                   <T>This slide could not be drawn.</T>
                 </p>
@@ -157,7 +157,7 @@ export default function Presentation(props: {
           footer={(index) => {
             const slide = opened.slides[index];
             return slide?.notes || slide?.hidden ? (
-              <div className="space-y-1 text-xs text-muted-foreground">
+              <div className="space-y-1 text-meta text-ink-2">
                 {slide.hidden ? (
                   <p>
                     <T>Hidden slide</T>

@@ -8,6 +8,7 @@ type InputProps = Omit<InputPrimitive.Props & React.RefAttributes<HTMLInputEleme
   font?: "default" | "mono";
   unstyled?: boolean;
   nativeInput?: boolean;
+  masked?: boolean;
 };
 
 function Input({
@@ -16,12 +17,14 @@ function Input({
   font = "default",
   unstyled = false,
   nativeInput = false,
+  masked = false,
   ...props
 }: InputProps) {
   const inputClassName = cn(
     "h-9 w-full min-w-0 rounded-inherit px-3 leading-9 outline-none placeholder:text-ink-3",
     // The control's border sits inside the field's height, so the whole control lands on the grid.
     !unstyled && "-m-px",
+    masked && "not-placeholder-shown:mask-secret",
     size === "compact" && "h-6 px-2 text-meta leading-6",
     size === "sm" && "h-8 leading-8",
     size === "lg" && "h-10 leading-10",

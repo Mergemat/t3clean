@@ -75,6 +75,11 @@ function PullRequestRowImpl({
       data-pull-request-stats-key={statsKey}
       data-pull-request-key={statsKey}
       selected={selected}
+      className={
+        selected
+          ? "forced-colors:outline-2 forced-colors:outline-solid forced-colors:-outline-offset-2"
+          : undefined
+      }
       icon={<Icon aria-label={providerName} />}
       place={entry.repository}
       updatedAt={entry.updatedAt}

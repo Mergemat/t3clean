@@ -11,11 +11,14 @@ import {
 
 import { cn } from "~/lib/utils";
 import { useNativeTitlebarHeight } from "~/lib/windowControlsOverlay";
+import { usePortalContainer } from "./portal-container";
 
 // Base UI's default, restated because a padding object zeroes the sides it omits.
 const COLLISION_PADDING = 5;
 
 const TooltipProvider = TooltipPrimitive.Provider;
+
+export type TooltipVariant = "default" | "glass" | "code" | "path";
 
 type TooltipActionsRef = RefObject<TooltipPrimitive.Root.Actions | null>;
 
@@ -118,7 +121,7 @@ function TooltipPositioner({
   return (
     <TooltipPrimitive.Positioner
       className={cn(
-        "pointer-events-none z-140 max-w-(--available-width) transition data-instant:transition-none",
+        "pointer-events-none z-140 max-w-(--available-width) transition data-instant:transition-none motion-reduce:transition-none",
         // Defer repositioning until the popup's fade finishes when its trigger scrolls away.
         holdPositionOnExit && "data-closed:delay-(--default-transition-duration)",
         instantPosition && "transition-none",
@@ -132,6 +135,18 @@ function TooltipPositioner({
       data-slot="tooltip-positioner"
       {...props}
     />
+  );
+}
+
+function TooltipPath({ children }: { children: string }) {
+  return (
+    <span dir="ltr" className="whitespace-pre-wrap">
+      {Array.from(children.matchAll(/[^\\/]*[\\/]+|[^\\/]+/gu), (segment) => (
+        <span key={segment.index} className="inline-block max-w-full align-top">
+          {segment[0]}
+        </span>
+      ))}
+    </span>
   );
 }
 
@@ -149,13 +164,13 @@ function TooltipPopup({
   align?: TooltipPrimitive.Positioner.Props["align"];
   side?: TooltipPrimitive.Positioner.Props["side"];
   sideOffset?: TooltipPrimitive.Positioner.Props["sideOffset"];
-  variant?: "default" | "glass" | "code";
+  variant?: TooltipVariant;
   anchor?: TooltipPrimitive.Positioner.Props["anchor"];
   /** Move to a new anchor at once rather than sliding from the previous one. */
   instantPosition?: boolean;
 }) {
   return (
-    <TooltipPrimitive.Portal>
+    <TooltipPrimitive.Portal container={usePortalContainer()}>
       <TooltipPositioner
         align={align}
         anchor={anchor}
@@ -167,9 +182,11 @@ function TooltipPopup({
           className={cn(
             "relative flex origin-(--transform-origin) text-popover-foreground text-meta transition duration-125 ease-out data-ending-style:scale-98 data-starting-style:scale-98 data-ending-style:opacity-0 data-starting-style:opacity-0 data-instant:duration-0",
             "level-float",
-            variant === "code"
-              ? "max-w-120 wrap-anywhere text-left font-mono text-meta leading-relaxed"
+            variant === "code" || variant === "path"
+              ? "wrap-anywhere text-left font-mono text-meta leading-relaxed"
               : "max-w-80 wrap-anywhere whitespace-normal leading-snug",
+            variant === "code" && "max-w-120",
+            variant === "path" && "max-w-tooltip-path data-open:pointer-events-auto",
             className,
           )}
           data-slot="tooltip-popup"
@@ -180,7 +197,11 @@ function TooltipPopup({
             className={cn("min-w-0 flex-1", variant === "default" ? "px-2 py-1" : "p-2")}
             data-slot="tooltip-viewport"
           >
-            {children}
+            {variant === "path" && typeof children === "string" ? (
+              <TooltipPath>{children}</TooltipPath>
+            ) : (
+              children
+            )}
           </div>
         </TooltipPrimitive.Popup>
       </TooltipPositioner>
@@ -198,6 +219,7 @@ export {
   Tooltip,
   TooltipTrigger,
   TooltipPopup,
+  TooltipPath,
   TooltipScrollDismissArea,
   useTooltipHoldPositionOnExit,
   useTooltipScrollTracker,

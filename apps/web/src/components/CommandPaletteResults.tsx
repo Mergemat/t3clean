@@ -209,17 +209,26 @@ function ThreadRowContext({
 
 function CommandPaletteResultContent({
   item,
+  descriptionBelow,
 }: {
   item: CommandPaletteActionItem | CommandPaletteSubmenuItem;
+  descriptionBelow?: boolean;
 }) {
   const { title } = item;
-  const description = item.threadContentMatch ? (
+  const inlineDescription =
+    item.description &&
+    !item.threadContentMatch &&
+    !item.matchHint &&
+    !(descriptionBelow ?? item.descriptionBelow)
+      ? item.description
+      : null;
+  const description = inlineDescription ? null : item.threadContentMatch ? (
     <ThreadSearchMatchExcerpt match={item.threadContentMatch} />
   ) : item.description ? (
     item.matchHint ? (
       <SearchMatchHintLine hint={item.matchHint} />
     ) : (
-      <span className="min-w-0 text-muted-foreground/70 text-xs">{item.description}</span>
+      <span className="min-w-0 text-ink-2 text-meta">{item.description}</span>
     )
   ) : null;
 
@@ -236,6 +245,11 @@ function CommandPaletteResultContent({
           >
             {title}
           </span>
+          {inlineDescription ? (
+            <span className="min-w-0 max-w-9/20 shrink-0 truncate text-ink-2 text-meta">
+              {inlineDescription}
+            </span>
+          ) : null}
           {description ? <ThreadRowContext item={item} /> : null}
         </>
       }
@@ -248,8 +262,9 @@ function DisabledCommandPaletteResultRow(props: {
   item: CommandPaletteActionItem | CommandPaletteSubmenuItem;
 }) {
   return (
-    <div className="flex min-h-8 select-none items-center gap-2 rounded-sm px-2 py-1.5 text-base opacity-64 sm:min-h-7 sm:text-sm">
-      <CommandPaletteResultContent item={props.item} />
+    <div className="flex min-h-8 select-none items-center gap-2 rounded-chip px-2 py-2 text-base opacity-64 sm:min-h-8 sm:text-body">
+      {/* A disabled row's description says why; keep all of it. */}
+      <CommandPaletteResultContent item={props.item} descriptionBelow />
       {props.item.titleTrailingContent}
     </div>
   );
@@ -299,6 +314,7 @@ function CommandPaletteResultRow(props: {
           pinned={props.item.pin.pinned}
           onToggle={props.item.pin.toggle}
           shortcutLabel={shortcutLabelForCommand(props.keybindings, "thread.pin")}
+          active={props.isActive}
         />
       ) : null}
       {props.item.timestamp ? (

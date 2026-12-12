@@ -30,18 +30,10 @@ function Host({ className, ...props }: ComponentProps<"div">) {
   );
 }
 
-/** The composer's card: chat content, on the chat layer with the messages. Its drawers stand on its top edge. */
-function Main({ className, ...props }: ComponentProps<"div">) {
-  return (
-    <div
-      data-chat-composer-main-surface="true"
-      className={cn("level-chat group relative z-10", className)}
-      {...props}
-    />
-  );
+export function composerMainSurfaceClassName(className?: string) {
+  return cn("level-chat group relative z-10", className);
 }
 
-/** A row under the card (environment, worktree, branch); page-coloured glass hides the timeline scrolling behind it. */
 function ContextStrip({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
@@ -55,4 +47,4 @@ function ContextStrip({ className, ...props }: ComponentProps<"div">) {
   );
 }
 
-export const ComposerSurface = { Shell, Host, Main, ContextStrip };
+export const ComposerSurface = { Shell, Host, ContextStrip };

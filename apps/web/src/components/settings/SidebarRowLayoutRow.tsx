@@ -38,6 +38,7 @@ import { ProviderInstanceId } from "@t3tools/contracts";
 import * as Schema from "effect/Schema";
 
 import { getLocalStorageItem } from "../../hooks/useLocalStorage";
+import { useSupportsMultiplePullRequests } from "../../hooks/useSupportsMultiplePullRequests";
 import { useSidebarProjectGroups } from "../../hooks/useSidebarProjectGroups";
 import {
   resolveInitialThreadSidebarWidth,
@@ -52,7 +53,10 @@ import { projectGroupsSpanEnvironments } from "../../sidebarProjectGrouping";
 import { sidebarProviderEntriesAtom } from "../Sidebar";
 import { SidebarPointerSensor } from "../Sidebar.pointer";
 import { SidebarThreadRow } from "../sidebar/SidebarThreadRow";
-import { previewThreads } from "./sidebarRowPreviewThreads";
+import {
+  previewThreads,
+  seededPreviewRandom,
+} from "@t3tools/client-runtime/thread-row-preview-threads";
 
 import { cn } from "~/lib/utils";
 import { updateClientSettings, useClientSettings } from "../../hooks/useSettings";
@@ -198,9 +202,16 @@ function SidebarRowLayoutEditor({
   const [drag, setDrag] = useState<Drag | null>(null);
   const dragRef = useRef<Drag | null>(null);
   const geometryRef = useRef<DragGeometry | null>(null);
+  const releaseRef = useRef<{ x: number; y: number } | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const focusKeyRef = useRef<string | null>(null);
   const [announcement, setAnnouncement] = useState("");
+  const targetAt = (key: string, point: { x: number; y: number }) => {
+    const geometry = geometryRef.current;
+    return geometry
+      ? dropTargetAt(geometry, key, findSidebarRowToken(layout, key)?.token.id, point)
+      : null;
+  };
   // Dragging is pointer only: the dialog keeps arrow keys from reaching a keyboard drag, so arrows
   // move a focused item directly instead.
   const sensors = useSensors(
@@ -211,6 +222,12 @@ function SidebarRowLayoutEditor({
       },
       onFinish: () => {
         sensorRef.current = null;
+      },
+      // dnd-kit reports moves from an effect after rendering, so a quick release can end the drag
+      // before the last move arrives. The drop aims at the release point itself.
+      onDrop: (point) => {
+        releaseRef.current = point;
+        return false;
       },
     }),
   );
@@ -243,7 +260,7 @@ function SidebarRowLayoutEditor({
     const geometry = geometryRef.current;
     if (!geometry) return;
     const key = String(active.id);
-    const target = dropTargetAt(geometry, key, findSidebarRowToken(layout, key)?.token.id, {
+    const target = targetAt(key, {
       x: geometry.origin.x + delta.x,
       y: geometry.origin.y + delta.y,
     });
@@ -258,14 +275,15 @@ function SidebarRowLayoutEditor({
   };
   const endDrag = () => {
     geometryRef.current = null;
+    releaseRef.current = null;
     updateDrag(null);
   };
   const handleDragEnd = () => {
     const current = dragRef.current;
-    if (current?.target)
-      saveLayout(
-        moveSidebarRowToken(layout, current.key, current.target.line, current.target.index),
-      );
+    const release = releaseRef.current;
+    const target = current && release ? targetAt(current.key, release) : current?.target;
+    if (current && target)
+      saveLayout(moveSidebarRowToken(layout, current.key, target.line, target.index));
     endDrag();
   };
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- A moved item remounts in its new line; refocus it before workspace focus recovery scrolls to an older control.
@@ -355,7 +373,7 @@ function SidebarRowLayoutEditor({
       onDragEnd={handleDragEnd}
       onDragCancel={endDrag}
     >
-      <div ref={rootRef} className="flex flex-col gap-5">
+      <div ref={rootRef} className="flex flex-col gap-4">
         <div aria-live="polite" className="sr-only">
           {announcement}
         </div>
@@ -364,7 +382,7 @@ function SidebarRowLayoutEditor({
         </section>
         <section className="flex flex-col gap-2">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs text-muted-foreground">
+            <span className="text-meta text-ink-2">
               <T>Layout · drag items to move them</T>
             </span>
             <Button
@@ -381,7 +399,7 @@ function SidebarRowLayoutEditor({
               <T context="flexible empty space in a layout">Spacer</T>
             </Button>
           </div>
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-2">
             {LINES.map((line) => (
               <Lane
                 key={line}
@@ -397,7 +415,7 @@ function SidebarRowLayoutEditor({
             ))}
           </div>
         </section>
-        <p className="-mt-3 text-muted-foreground text-xs">
+        <p className="-mt-2 text-ink-2 text-meta">
           <T>
             A thread's status, such as Working or Done, shows in place of its time. With the time
             hidden, the status stays at the end of the top line.
@@ -456,17 +474,17 @@ function Lane(props: {
       role="group"
       aria-label={props.label}
       className={cn(
-        "flex min-h-11 items-center gap-3 rounded-lg px-3 py-1.5",
+        "flex min-h-12 items-center gap-2 rounded-row px-4 py-2",
         hidden ? "border border-dashed border-border" : "bg-muted/50",
         props.insertAt !== null && "bg-accent/50 ring-1 ring-ring/50 ring-inset",
         props.refusesDrag && "opacity-50",
       )}
     >
-      <span className="w-14 shrink-0 text-xs text-muted-foreground">{props.label}</span>
-      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+      <span className="w-14 shrink-0 text-meta text-ink-2">{props.label}</span>
+      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
         {nodes}
         {hidden && props.tokens.length === 0 && props.insertAt === null ? (
-          <span className="text-xs text-muted-foreground/70">
+          <span className="text-meta text-ink-2">
             <T>Drop an item here to hide it.</T>
           </span>
         ) : null}
@@ -496,7 +514,7 @@ function DraggableChip(props: {
       data-layout-item-line={props.line}
       aria-label={gt`Move ${{ item: name }}`}
       className={cn(
-        "cursor-grab touch-none rounded-md outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring active:cursor-grabbing",
+        "cursor-grab touch-none rounded-row outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring active:cursor-grabbing",
         props.token.id === "spacer" && "min-w-16 flex-1",
         props.dragging && props.token.form === null && "opacity-40",
       )}
@@ -515,7 +533,7 @@ function DraggableChip(props: {
   return (
     <span
       className={cn(
-        "inline-flex h-7 items-center rounded-md border border-border bg-background pe-0.5",
+        "inline-flex h-8 items-center rounded-row border border-border bg-background pe-1",
         props.dragging && "opacity-40",
       )}
     >
@@ -581,7 +599,7 @@ function ItemFormMenu(props: { layout: SidebarRowLayout; token: SidebarRowToken;
 function ItemChip(props: { token: SidebarRowToken; lifted?: boolean; joined?: boolean }) {
   if (props.token.id === "spacer") {
     return (
-      <span className="flex h-7 w-full items-center justify-center rounded-md border border-dashed border-muted-foreground/35 text-xs text-muted-foreground/60">
+      <span className="flex h-8 w-full items-center justify-center rounded-row border border-dashed border-muted-foreground/35 text-meta text-ink-3">
         <T context="flexible empty space in a layout">space</T>
       </span>
     );
@@ -589,15 +607,15 @@ function ItemChip(props: { token: SidebarRowToken; lifted?: boolean; joined?: bo
   return (
     <span
       className={cn(
-        "inline-flex h-7 max-w-56 items-center gap-1.5 rounded-md border border-border bg-background ps-1 pe-2 text-xs",
+        "inline-flex h-8 max-w-56 items-center gap-2 rounded-row border border-border bg-background ps-1 pe-2 text-meta",
         props.lifted && "level-float",
-        props.joined && "h-6 border-0 bg-transparent pe-0.5",
+        props.joined && "h-6 border-0 bg-transparent pe-1",
       )}
     >
-      <GripVerticalIcon aria-hidden className="size-3 shrink-0 text-muted-foreground/50" />
+      <GripVerticalIcon aria-hidden className="size-3 shrink-0 text-ink-3" />
       <ItemFace token={props.token} />
       {props.lifted && props.token.form ? (
-        <ChevronDownIcon aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
+        <ChevronDownIcon aria-hidden className="size-4 shrink-0 text-ink-2" />
       ) : null}
     </span>
   );
@@ -605,17 +623,6 @@ function ItemChip(props: { token: SidebarRowToken; lifted?: boolean; joined?: bo
 
 const noop = () => {};
 const EMPTY_PROVIDER_ENTRIES = new Map<string, never>();
-
-// Mulberry32: one seed gives one mix, so a re-render keeps the threads it drew.
-function seededRandom(seed: number) {
-  let state = seed >>> 0;
-  return () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let t = Math.imul(state ^ (state >>> 15), state | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 const PREVIEW_MIN_WIDTH = 13 * 16;
 
@@ -651,7 +658,7 @@ function PreviewWidthHandle(props: {
       aria-label={gt`Preview width`}
       aria-valuenow={props.width}
       tabIndex={0}
-      className="absolute inset-y-0 -end-2 w-3 cursor-col-resize touch-none rounded-sm outline-none after:absolute after:inset-y-2 after:start-1/2 after:w-0.5 after:-translate-x-1/2 after:rounded-full after:bg-border hover:after:bg-primary/60 focus-visible:after:bg-primary"
+      className="absolute inset-y-0 -end-2 w-3 cursor-col-resize touch-none rounded-chip outline-none after:absolute after:inset-y-2 after:start-1/2 after:w-1 after:-translate-x-1/2 after:rounded-full after:bg-border hover:after:bg-primary/60 focus-visible:after:bg-primary"
       onPointerDown={(event) => {
         event.currentTarget.setPointerCapture(event.pointerId);
         dragRef.current = { x: event.clientX, width: props.width };
@@ -681,6 +688,7 @@ function PreviewSidebar(props: { layout: SidebarRowLayout }) {
   const gt = useGT();
   const m = useMessages();
   const environmentId = usePrimaryEnvironmentId();
+  const multiplePullRequestsSupported = useSupportsMultiplePullRequests(environmentId);
   const environments = useEnvironmentIdentities();
   const machines = useEnvironmentMachines();
   const providerEntries = useAtomValue(sidebarProviderEntriesAtom);
@@ -699,7 +707,7 @@ function PreviewSidebar(props: { layout: SidebarRowLayout }) {
     providerInstanceId: ProviderInstanceId.make(entries.keys().next().value ?? "codex"),
     resolve: m,
     now,
-    random: seed === null ? null : seededRandom(seed),
+    random: seed === null ? null : seededPreviewRandom(seed),
   });
   // With several machines, some sample threads run on a second one.
   const showsEnvironments = several ?? spansEnvironments;
@@ -708,7 +716,7 @@ function PreviewSidebar(props: { layout: SidebarRowLayout }) {
     environments.find((environment) => environment.environmentId === environmentId)?.label ?? null;
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-meta text-ink-2">
         <span>
           <T>Preview</T>
         </span>
@@ -737,9 +745,9 @@ function PreviewSidebar(props: { layout: SidebarRowLayout }) {
         </span>
       </div>
       {/* The whole box scrolls, so the wheel works anywhere over the preview. */}
-      <div className="flex max-h-96 justify-center overflow-y-auto overscroll-contain rounded-lg border border-border/60 bg-muted/60 px-4 py-3 scrollbar-none [&::-webkit-scrollbar]:hidden">
+      <div className="flex max-h-96 justify-center overflow-y-auto overscroll-contain rounded-row border border-border/60 bg-muted/60 px-4 py-4 scrollbar-none [&::-webkit-scrollbar]:hidden">
         <div
-          className="relative h-fit max-w-full shrink-0 rounded-md bg-sidebar text-sidebar-foreground"
+          className="relative h-fit max-w-full shrink-0 rounded-row bg-sidebar text-sidebar-foreground"
           style={{ width }}
         >
           {/* Rows hover like the sidebar's, but a click only selects one: caught here before
@@ -774,6 +782,7 @@ function PreviewSidebar(props: { layout: SidebarRowLayout }) {
                 settlementSupported
                 snoozeSupported
                 pinningSupported
+                multiplePullRequestsSupported={multiplePullRequestsSupported}
                 isPinned={sample.pinned}
                 dropVerb={null}
                 dragOverPinned={false}
@@ -848,11 +857,11 @@ function ItemFace(props: { token: SidebarRowToken }) {
   if (props.token.id === "spacer") return null;
   const Icon = ITEM_ICONS[props.token.id];
   return (
-    <span className="flex min-w-0 items-center gap-1.5">
-      <Icon aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
+    <span className="flex min-w-0 items-center gap-2">
+      <Icon aria-hidden className="size-4 shrink-0 text-ink-2" />
       <span className="min-w-0 truncate">{label(props.token.id)}</span>
       {props.token.form ? (
-        <span className="shrink-0 text-muted-foreground/70">{formLabel(props.token.form)}</span>
+        <span className="shrink-0 text-ink-2">{formLabel(props.token.form)}</span>
       ) : null}
     </span>
   );
@@ -868,7 +877,7 @@ function RowHeightChoice(props: { layout: SidebarRowLayout }) {
     );
   return (
     <section className="flex flex-col gap-2">
-      <span id="sidebar-row-height-label" className="text-xs text-muted-foreground">
+      <span id="sidebar-row-height-label" className="text-meta text-ink-2">
         <T>Row height</T>
       </span>
       <RadioGroup
@@ -881,7 +890,7 @@ function RowHeightChoice(props: { layout: SidebarRowLayout }) {
           <label
             key={choice}
             className={cn(
-              "flex cursor-pointer items-center gap-3 rounded-lg border p-2.5 text-sm",
+              "flex cursor-pointer items-center gap-2 rounded-row border p-2 text-body",
               (choice === "same") === fixed ? "border-ring/60 bg-accent/40" : "border-border",
             )}
           >
@@ -909,12 +918,12 @@ function HeightSketch(props: { same: boolean }) {
   return (
     <span
       aria-hidden
-      className="flex w-24 shrink-0 flex-col gap-1 rounded-md bg-muted p-1.5 ring-1 ring-border ring-inset"
+      className="flex w-24 shrink-0 flex-col gap-1 rounded-row bg-muted p-2 ring-1 ring-border ring-inset"
     >
       {SKETCH_ROWS.map(({ key, lines }) => (
         <span
           key={key}
-          className="flex flex-col gap-1 rounded-sm bg-background px-2 py-1.5 ring-1 ring-border/70"
+          className="flex flex-col gap-1 rounded-chip bg-background px-2 py-2 ring-1 ring-border/70"
         >
           {SKETCH_LINES.map((name, line) =>
             lines[line] || props.same ? (
@@ -936,7 +945,7 @@ function HeightSketch(props: { same: boolean }) {
 
 const INSERTION_MARK_CLASS_NAME =
   // Negative margins cancel the lane's gap, so the mark does not push items aside.
-  "-mx-1 h-5 w-0.5 shrink-0 rounded-full bg-primary";
+  "-mx-1 h-5 w-1 shrink-0 rounded-full bg-primary";
 
 type DropTarget = { line: SidebarRowLine; index: number };
 type Drag = { key: string; target: DropTarget | null };

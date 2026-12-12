@@ -8,6 +8,7 @@ import { renderClosingPositioner } from "./closing-positioner";
 import type { InputProps } from "./input";
 import { SearchField } from "./search-field";
 import { OpenPopupRegistration, PopupActionsProvider, usePopupActionsRef } from "./open-popups";
+import { usePortalContainer } from "./portal-container";
 
 function Menu<Payload>(props: MenuPrimitive.Root.Props<Payload>) {
   const actionsRef = usePopupActionsRef(props.actionsRef);
@@ -49,7 +50,7 @@ function MenuPopup({
   width?: "default" | "content";
 }) {
   return (
-    <MenuPrimitive.Portal keepMounted={keepMounted}>
+    <MenuPrimitive.Portal container={usePortalContainer()} keepMounted={keepMounted}>
       {/* A kept-mounted portal stays mounted while closed, so it cannot tell when it is open. */}
       {keepMounted ? null : <OpenPopupRegistration />}
       <MenuPrimitive.Positioner
@@ -57,7 +58,7 @@ function MenuPopup({
         alignOffset={alignOffset}
         anchor={anchor}
         collisionAvoidance={collisionAvoidance}
-        className="z-130"
+        className="z-130 data-anchor-hidden:pointer-events-none data-anchor-hidden:opacity-0"
         data-slot="menu-positioner"
         render={renderClosingPositioner}
         side={side}
@@ -84,6 +85,12 @@ function MenuPopup({
     </MenuPrimitive.Portal>
   );
 }
+
+const forcedColorsHighlightClassName =
+  "forced-colors:data-highlighted:bg-[Highlight]! forced-colors:data-highlighted:text-[HighlightText]! forced-colors:data-highlighted:forced-color-adjust-none forced-colors:data-highlighted:[&_*]:text-[HighlightText]! forced-colors:data-highlighted:[&_[data-slot=kbd]]:bg-transparent!";
+
+const forcedColorsOpenSubmenuClassName =
+  "forced-colors:data-popup-open:bg-[Highlight]! forced-colors:data-popup-open:text-[HighlightText]! forced-colors:data-popup-open:forced-color-adjust-none forced-colors:data-popup-open:[&_*]:text-[HighlightText]! forced-colors:data-popup-open:[&_[data-slot=kbd]]:bg-transparent!";
 
 /** A menu's filter field, drawn like `ComboboxSearchInput` so every searchable popup matches. */
 function MenuSearchInput({
@@ -140,6 +147,7 @@ function MenuItem({
           }),
         density === "touch" && "min-h-10 sm:min-h-10",
         className,
+        forcedColorsHighlightClassName,
       )}
       data-density={density}
       data-inset={inset}
@@ -168,17 +176,23 @@ function MenuCheckboxItem({
   children,
   checked,
   variant = "default",
+  indicatorPlacement = "start",
   ...props
 }: MenuPrimitive.CheckboxItem.Props & {
   variant?: "default" | "icon" | "switch";
+  indicatorPlacement?: "start" | "end";
 }) {
+  const trailingIndicator = variant !== "switch" && indicatorPlacement === "end";
   return (
     <MenuPrimitive.CheckboxItem
       checked={checked}
       className={cn(
         "nest-row grid min-h-8 in-data-[side=none]:min-w-(--anchor-width) cursor-pointer items-center py-1 text-body text-ink-1 outline-none data-disabled:pointer-events-none data-disabled:cursor-not-allowed data-highlighted:bg-tint-2 data-highlighted:text-accent-foreground data-disabled:opacity-64 [&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0",
-        variant === "switch" ? "grid-cols-(--grid-trail)" : "grid-cols-(--grid-lead)",
+        variant === "switch" || trailingIndicator
+          ? "grid-cols-(--grid-trail)"
+          : "grid-cols-(--grid-lead)",
         className,
+        forcedColorsHighlightClassName,
       )}
       data-slot="menu-checkbox-item"
       {...props}
@@ -203,7 +217,10 @@ function MenuCheckboxItem({
               unchecked labels share one edge, as in shadcn's fixed indicator column. */}
           <MenuPrimitive.CheckboxItemIndicator
             keepMounted
-            className="col-start-1 flex size-4 items-center justify-center data-unchecked:invisible"
+            className={cn(
+              "flex size-4 items-center justify-center data-unchecked:invisible",
+              trailingIndicator ? "col-start-2" : "col-start-1",
+            )}
           >
             <svg
               className="size-4"
@@ -220,7 +237,9 @@ function MenuCheckboxItem({
               <path d="M5.252 12.7 10.2 18.63 18.748 5.37" />
             </svg>
           </MenuPrimitive.CheckboxItemIndicator>
-          <span className="col-start-2">{children}</span>
+          <span className={trailingIndicator ? "col-start-1 row-start-1" : "col-start-2"}>
+            {children}
+          </span>
         </>
       )}
     </MenuPrimitive.CheckboxItem>
@@ -244,6 +263,7 @@ function MenuRadioItem({
       className={cn(
         "nest-row flex min-h-8 in-data-[side=none]:min-w-(--anchor-width) items-center cursor-pointer py-1 text-body text-ink-1 outline-none data-checked:bg-tint-1 data-disabled:pointer-events-none data-disabled:cursor-not-allowed data-highlighted:bg-tint-2 data-highlighted:text-accent-foreground data-disabled:opacity-64 [&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0",
         className,
+        forcedColorsHighlightClassName,
       )}
       data-slot="menu-radio-item"
       {...props}
@@ -274,7 +294,10 @@ function MenuSeparator({ className, ...props }: MenuPrimitive.Separator.Props) {
   return (
     <MenuPrimitive.Separator
       // Groups are separated by space, one step, not lines (DESIGN.md).
-      className={cn("h-2", className)}
+      className={cn(
+        "h-2 forced-colors:my-1 forced-colors:h-px forced-colors:bg-[GrayText]",
+        className,
+      )}
       data-slot="menu-separator"
       {...props}
     />
@@ -326,6 +349,8 @@ function MenuSubTrigger({
         "nest-row flex min-h-8 items-center cursor-pointer py-1 text-body text-ink-1 outline-none data-disabled:cursor-not-allowed data-disabled:pointer-events-none data-highlighted:bg-tint-2 data-popup-open:bg-tint-2 data-inset:ps-8 data-highlighted:text-accent-foreground data-popup-open:text-accent-foreground data-disabled:opacity-64 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-ink-2 [&>svg:not(:last-child):not([class*='opacity-'])]:opacity-80 [&_svg]:pointer-events-none [&>svg]:shrink-0",
         density === "touch" && "min-h-10 sm:min-h-10",
         className,
+        forcedColorsHighlightClassName,
+        forcedColorsOpenSubmenuClassName,
       )}
       data-density={density}
       data-inset={inset}

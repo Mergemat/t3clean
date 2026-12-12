@@ -312,7 +312,7 @@ function AcpRegistryAgentRow({
           />
           <h4 className="min-w-0 truncate text-body font-medium text-ink-1">{agent.name}</h4>
           {agent.description ? (
-            <p className="col-start-2 mt-0.5 truncate text-meta text-ink-2">{agent.description}</p>
+            <p className="col-start-2 truncate text-meta text-ink-2">{agent.description}</p>
           ) : null}
         </div>
         <div className="flex shrink-0 items-center gap-2">

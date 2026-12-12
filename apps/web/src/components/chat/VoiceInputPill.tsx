@@ -42,7 +42,7 @@ export const VoiceWaveform = memo(function VoiceWaveform(props: { level: number 
 
 /**
  * The capsule every dictation state renders in. Its buttons sit flush, so it takes their height
- * and corner: default matches the composer's `icon-sm` controls, compact the `xs` buttons in
+ * and corner. Default matches the composer's `icon-sm` controls, compact the `xs` buttons in
  * text-field action rows.
  */
 export function VoiceInputPill({

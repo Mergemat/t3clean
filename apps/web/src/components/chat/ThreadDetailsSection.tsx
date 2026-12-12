@@ -5,12 +5,13 @@ import { cn } from "../../lib/utils";
 /**
  * A group of rows in the details card. Its heading names a list (side chats, servers) or a group
  * of several rows; a lone row names itself, so its group is only the space above it. A heading
- * that holds actions always shows.
+ * that holds actions shows by default.
  */
 export function ThreadDetailsSection({
   headingId,
   title,
   actions,
+  showHeading,
   rowsClassName,
   children,
   ...props
@@ -18,6 +19,7 @@ export function ThreadDetailsSection({
   headingId: string;
   title: string;
   actions?: ReactNode;
+  showHeading?: boolean;
   /** Lays out the rows (a grid for aligned columns); rows stay its direct children. */
   rowsClassName?: string;
 }) {
@@ -25,7 +27,8 @@ export function ThreadDetailsSection({
   return (
     <section
       {...props}
-      aria-labelledby={headingId}
+      aria-labelledby={showHeading === false ? undefined : headingId}
+      aria-label={showHeading === false ? title : undefined}
       // A row can still render nothing (a fresh draft quiets Git actions), so an empty group
       // collapses.
       className="group/details-section has-[>[data-details-rows]:empty]:hidden"
@@ -33,9 +36,11 @@ export function ThreadDetailsSection({
       <div
         className={cn(
           "min-h-8 min-w-0 items-center justify-between gap-2 px-2",
-          hasActions
+          (showHeading ?? hasActions)
             ? "flex"
-            : "hidden group-has-[>[data-details-rows]>:nth-child(2)]/details-section:flex group-has-[>[data-details-rows]_ul]/details-section:flex",
+            : showHeading === false
+              ? "hidden"
+              : "hidden group-has-[>[data-details-rows]>:nth-child(2)]/details-section:flex group-has-[>[data-details-rows]_ul]/details-section:flex",
         )}
       >
         <h3

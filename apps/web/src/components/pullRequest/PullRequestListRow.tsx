@@ -6,6 +6,7 @@ import type {
 import type { ReactNode } from "react";
 
 import { cn } from "~/lib/utils";
+import { textDirection } from "~/textDirection";
 import { RelativeTime } from "~/components/RelativeTime";
 
 import { MiddleTruncate } from "../ui/middle-truncate";
@@ -66,7 +67,7 @@ export function PullRequestRowLines({
   updatedAt,
 }: {
   number: ReactNode;
-  title: ReactNode;
+  title: string;
   status?: ReactNode;
   signals?: ReactNode;
   meta?: ReactNode;
@@ -79,7 +80,10 @@ export function PullRequestRowLines({
     <span className="@container/row-lines block min-w-0 flex-1">
       <span className="flex min-w-0 flex-wrap items-center gap-x-2 @xs/row-lines:flex-nowrap">
         {number}
-        <span className="min-w-0 truncate text-body @max-xs/row-lines:order-last @max-xs/row-lines:basis-full">
+        <span
+          className="min-w-0 truncate text-body @max-xs/row-lines:order-last @max-xs/row-lines:basis-full"
+          dir={textDirection(title)}
+        >
           {title}
         </span>
         {signals ? (

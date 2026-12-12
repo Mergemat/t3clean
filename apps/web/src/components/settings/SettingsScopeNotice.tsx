@@ -15,6 +15,7 @@ import { SettingsPageContainer, SettingsSection } from "./settingsLayout";
 import { useSettingsScope } from "./SettingsScopeContext";
 import type { SettingsScopeSearch } from "./settingsScope";
 import {
+  countProjectDisplayNames,
   projectScopeMenuGroups,
   selectProjectAxis,
   settingsScopeEnvironmentAddress,
@@ -38,7 +39,8 @@ export function SettingsScopeNotice({
   eligibleEnvironmentIds,
   inline = false,
 }: {
-  children: string;
+  /** A line above the choices; leave it out when the page already says what to pick. */
+  children?: string;
   /** Renders inside a section instead of as its own page. */
   inline?: boolean;
   target: "environment" | "all" | "project" | "checkout";
@@ -62,7 +64,9 @@ export function SettingsScopeNotice({
     target === "checkout"
       ? groups.filter((group) => !search.project || group.projectKey === search.project)
       : [null];
-  const projectGroups = projectScopeMenuGroups(groups, search);
+  const projectGroups = target === "project" ? projectScopeMenuGroups(groups, search) : [];
+  const projectNameCounts =
+    target === "project" ? countProjectDisplayNames(projectGroups) : undefined;
   const renderChoices = (group: SidebarProjectSnapshot | null) => {
     const choices: ScopeChoice[] = group
       ? group.memberProjects.map((member) => {
@@ -91,15 +95,12 @@ export function SettingsScopeNotice({
             label: group.displayName,
             secondary: [
               ...(group.archived ? [gt({ context: "project state" })`Archived`] : []),
-              ...(projectGroups.some(
-                (other) =>
-                  other.projectKey !== group.projectKey && other.displayName === group.displayName,
-              )
+              ...((projectNameCounts?.get(group.displayName) ?? 0) > 1
                 ? settingsScopeProjectMachines(group, environments)
                 : []),
               group.workspaceRoot,
             ].join(" · "),
-            icon: <ProjectFavicon project={group} className="size-4 shrink-0" />,
+            icon: <ProjectFavicon project={group} className="size-4 shrink-0" defer />,
             search: selectProjectAxis(search, group.projectKey),
           }))
         : target === "environment"
@@ -132,6 +133,7 @@ export function SettingsScopeNotice({
         className={cn(
           ITEM_ROW_CLASSNAME,
           "flex w-full min-w-0 cursor-pointer items-center gap-2 text-left outline-none hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+          target === "project" && "content-visibility-auto contain-intrinsic-block-11",
         )}
         onClick={() => {
           if (targetId)
@@ -149,11 +151,11 @@ export function SettingsScopeNotice({
         }}
       >
         {choice.icon}
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-body font-medium">{choice.label}</span>
+        <span className="flex min-w-0 flex-1 items-baseline gap-2">
+          <span className="min-w-0 truncate text-body font-medium">{choice.label}</span>
           {choice.secondary ? (
             <SharedTooltipTrigger
-              render={<span className="block truncate text-meta text-ink-2" />}
+              render={<span className="min-w-16 flex-1 truncate text-meta text-ink-2" />}
               label={choice.secondary}
             >
               {choice.secondary}
@@ -166,9 +168,11 @@ export function SettingsScopeNotice({
   };
   const notice = (
     <div className="space-y-2">
-      <p role="status" className="px-4 text-body text-ink-2">
-        {children}
-      </p>
+      {children ? (
+        <p role="status" className="px-4 text-body text-ink-2">
+          {children}
+        </p>
+      ) : null}
       <div className="space-y-2">
         {choiceGroups.map((group) =>
           group?.displayName ? (
