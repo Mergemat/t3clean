@@ -235,7 +235,7 @@ function LinkedComment({
       </div>
       {subject.excerpt === null ? null : (
         <p
-          dir={textDirection(subject.excerpt)}
+          dir={subject.direction}
           className="mt-2 line-clamp-4 text-meta leading-relaxed text-ink-1 text-pretty"
         >
           {subject.excerpt}

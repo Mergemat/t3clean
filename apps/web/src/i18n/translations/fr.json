@@ -14368,17 +14368,6 @@
   "9864e63ca4ff358a": "Fermer la zone de saisie",
   "29fb3b6df867952f": "Commentaire",
   "3b15f9504d621ef8": "Impossible de soumettre la revue",
-  "30f9faf608c0b074": [
-    [
-      "term",
-      "select",
-      {
-        "cr": "Demande de modification approuvée",
-        "mr": "Merge request approuvée",
-        "other": "Pull request approuvée"
-      }
-    ]
-  ],
   "ea920c951eb5d3d8": "Résoudre les conflits",
   "d5c847f276c0b2f0": [
     ["label"],
@@ -16318,16 +16307,7 @@
   "4b4f2abe09e6fc61": "Diminuer l’intervalle de fetch Git",
   "77b6d6c4da179db9": "Intervalle de fetch Git en secondes",
   "5211c9a084b5167e": "Augmenter l’intervalle de fetch Git",
-  "f611fca39aa67e8f": [
-    [
-      "count",
-      "plural",
-      {
-        "one": "seconde",
-        "other": "secondes"
-      }
-    ]
-  ],
+  "f611fca39aa67e8f": [["count", "plural", { "one": "seconde", "other": "secondes" }]],
   "ff4ad0fdb7121f7d": "Diminuer l’intervalle de vérification des fournisseurs",
   "87d58280a7c49e0e": "Intervalle de vérification des fournisseurs en secondes",
   "7c02954ce7ad1812": "Augmenter l’intervalle de vérification des fournisseurs",
@@ -21216,7 +21196,6 @@
   "e63d54d19bfab6c5": [["server"], " retiré"],
   "3945df5ce3096fc9": ["Se déconnecter de ", ["server"]],
   "ca1bdac0c5379462": ["Revérifier ", ["server"]],
-  "4f9386d0bebc066a": ["Plus d’options pour ", ["server"]],
   "68175de4e6df4d1d": ["Retirer ", ["server"], " ?"],
   "2354a8fa6832f30f": ["Réactiver ", ["server"], " pour les agents dans T3 Code"],
   "ed16b7112186fcee": "Trouvés dans vos agents",
@@ -21253,7 +21232,6 @@
   "09699211838572a5": "Connexion requise",
   "4cfc9c05b5b568d7": "Autres serveurs",
   "ce3e67b64d87bb9c": "Déconnexion…",
-  "b8754f7527d78d38": "Les agents ne le reçoivent plus de T3 Code, et T3 Code s’y déconnecte.",
   "e1c877654d08f0ac": "Les agents ne le reçoivent plus de T3 Code.",
   "6e033e6754f40bdd": "Activer",
   "871c4d2ef9412bb1": "Serveurs issus des propres configurations de vos agents. En ajouter un le copie dans T3 Code sans modifier leurs fichiers.",
@@ -23465,5 +23443,49 @@
   "8a7fde7c3ead39fc": "Guide de revue prêt",
   "6d7f7e9d1c304fbf": "Échec du guide de revue",
   "3c0251c48f1b09b1": "Ouvrir le guide",
-  "f105ebba00bd4f07": "Impossible de démarrer un guide de revue"
+  "f105ebba00bd4f07": "Impossible de démarrer un guide de revue",
+  "49bebc42afdc9546": "Le nom de ce dossier se termine par un caractère d’espacement, que les chemins de projet ne peuvent pas conserver. Renommez le dossier, puis sélectionnez-le de nouveau.",
+  "d5fee41d56b41893": "Extrait de fichier",
+  "63765670d612e2c0": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " agent actif"],
+        "other": [["count"], " agents actifs"]
+      }
+    ]
+  ],
+  "1d693f240f41851d": "Citer",
+  "dcb66ca96253d444": "Citer la sélection dans la zone de saisie",
+  "d1e9fedec3944e77": "Commenter la sélection",
+  "742ebcf8df19d4d8": "Commenter",
+  "f398801cdffd7c63": "Vous avez approuvé",
+  "7a05b13179a956f4": "Sans accès en écriture, votre approbation est visible mais ne compte pas pour les revues requises.",
+  "88159ef0732ea254": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " serveur MCP requiert votre attention"],
+        "other": [["count"], " serveurs MCP requièrent votre attention"]
+      }
+    ]
+  ],
+  "7acaee18e3a7470e": ["Connexion requise pour ", ["provider"]],
+  "30a9a76e5bc07697": ["Échec du démarrage dans ", ["provider"]],
+  "961326a902d7b9df": ["Retirer ", ["server"], " de T3 Code"],
+  "84f36e855a325b37": "Les agents de T3 Code ne chargeront plus ce serveur. La configuration d’origine est conservée. Vous pouvez le réactiver dans « Trouvés dans vos agents ».",
+  "1982fcdabf3508e7": "T3 Code vous déconnecte sauf si une autre configuration utilise cette connexion.",
+  "291741e84bb0c0fd": "Redimensionner les images jointes",
+  "0385e3e3daecde0e": "Redimensionne les images jointes à 2000px maximum sur le côté le plus long. Désactivez pour conserver les dimensions d’origine jusqu’à 10 Mo ; certains fournisseurs refusent les images trop grandes dans les longs fils. Enregistré sur cet appareil.",
+  "1665f300c7036112": "Réinitialiser le redimensionnement des images jointes par défaut",
+  "299583213d216715": "redimensionner réduire 2000px original pleine résolution photo capture envoi éditeur",
+  "00965e5fc25107db": ["Interrompre (", ["shortcut"], ")"],
+  "d01cbbcbbb3545c6": "Monter",
+  "020d18c320e5dd3f": "Descendre",
+  "f706aecb14cff5d5": ["Entrée : ", ["tokens"], ", ", ["cached"], " en cache"],
+  "4dfea773d58f15a8": ["Entrée : ", ["tokens"]],
+  "a9de1f058a7e1f55": ["Sortie : ", ["tokens"]],
+  "eaf3beb8101eccd9": "Aucune sélection"
 }

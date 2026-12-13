@@ -151,6 +151,13 @@ export function SavedViewsMenu<Preferences extends Stored, Stored, Encoded>({
         <MenuTrigger
           render={
             <SidebarHeaderIconButton
+              tooltip={
+                selectedView ? (
+                  <span dir={textDirection(selectedView.name)}>{selectedView.name}</span>
+                ) : (
+                  savedViewsLabel
+                )
+              }
               label={
                 selectedView
                   ? gt`${{ label: savedViewsLabel }}: ${{
@@ -177,7 +184,7 @@ export function SavedViewsMenu<Preferences extends Stored, Stored, Encoded>({
                   }}
                 />
               }
-              label={view.name}
+              label={<span dir={textDirection(view.name)}>{view.name}</span>}
               side="right"
             >
               {selectedView?.id === view.id && !modified ? (
@@ -269,6 +276,7 @@ export function SavedViewsMenu<Preferences extends Stored, Stored, Encoded>({
                 </Label>
                 <Input
                   id={inputId}
+                  dir="auto"
                   autoFocus
                   value={editor?.name ?? ""}
                   maxLength={SAVED_VIEW_NAME_MAX_LENGTH}

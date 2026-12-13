@@ -958,6 +958,7 @@ export function ThemeEditorPanel({
         autoFocus
         className="col-span-2"
         size="sm"
+        dir="auto"
         onChange={(event) => {
           setName(event.currentTarget.value);
           setError(null);
