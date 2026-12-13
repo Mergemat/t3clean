@@ -7,6 +7,7 @@ import { cn } from "~/lib/utils";
 import { useRightPanelStore } from "~/rightPanelStore";
 import { useQuietThreadShell, useServerConfigs } from "~/state/entities";
 import { useLinkedIssueDetail } from "~/state/issues";
+import { textDirection } from "~/textDirection";
 import { setThreadDetailsExpanded, useThreadDetailsExpanded } from "~/threadDetailsExpandedStore";
 
 import {
@@ -166,7 +167,12 @@ function LinkedIssueRow({
         className="w-80 max-w-(--viewport-inset)"
       >
         {glyph}
-        <span className="min-w-0 flex-1 line-clamp-2 whitespace-normal leading-4">{title}</span>
+        <span
+          className="min-w-0 flex-1 line-clamp-2 whitespace-normal text-start leading-4"
+          dir={textDirection(title)}
+        >
+          {title}
+        </span>
       </SharedTooltipTrigger>
       <div className="flex h-5 min-w-0 items-center gap-2 ps-8 pe-2 text-meta text-ink-2">
         <span aria-hidden className="shrink-0 tabular-nums">

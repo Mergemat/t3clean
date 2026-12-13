@@ -1270,7 +1270,7 @@ export function ProviderInstanceCard({
         }
         label={
           <>
-            {displayName} ·{" "}
+            <bdi dir="auto">{displayName}</bdi> ·{" "}
             {updateProgress ? gt`Updating · ${{ progress: updateProgress }}` : summary.headline}
           </>
         }
@@ -1412,7 +1412,7 @@ export function ProviderInstanceCard({
           title={
             <span className="flex items-center gap-2">
               {titleIconNode}
-              {displayName}
+              <bdi dir="auto">{displayName}</bdi>
             </span>
           }
           status={statusContent}
@@ -1451,6 +1451,8 @@ export function ProviderInstanceCard({
               </span>
               <DraftInput
                 id={`provider-instance-${instanceId}-display-name`}
+                aria-label={gt`Display name`}
+                dir="auto"
                 size="sm"
                 className="min-w-0 flex-1 @min-[32rem]/settings-row:w-56"
                 value={instance.displayName ?? ""}

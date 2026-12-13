@@ -142,6 +142,7 @@ export function BranchNamingSettings() {
           <div className="mt-2 max-w-2xl pb-4">
             <Textarea
               key={`${scopeKey}:${instructionsMixed}:${settings.branchNameInstructions}`}
+              dir="auto"
               aria-label={gt`Branch naming instructions`}
               onChange={() => {
                 instructionsEdited.current = true;

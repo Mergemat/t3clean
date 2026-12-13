@@ -14325,17 +14325,6 @@
   "9864e63ca4ff358a": "Fechar o editor",
   "29fb3b6df867952f": "Comentário",
   "3b15f9504d621ef8": "Não foi possível enviar a revisão",
-  "30f9faf608c0b074": [
-    [
-      "term",
-      "select",
-      {
-        "cr": "Solicitação de alteração aprovada",
-        "mr": "Merge request aprovado",
-        "other": "Pull request aprovado"
-      }
-    ]
-  ],
   "ea920c951eb5d3d8": "Resolver conflitos",
   "d5c847f276c0b2f0": [
     ["label"],
@@ -16277,16 +16266,7 @@
   "4b4f2abe09e6fc61": "Diminuir o intervalo de fetch do Git",
   "77b6d6c4da179db9": "Intervalo de fetch do Git em segundos",
   "5211c9a084b5167e": "Aumentar o intervalo de fetch do Git",
-  "f611fca39aa67e8f": [
-    [
-      "count",
-      "plural",
-      {
-        "one": "segundo",
-        "other": "segundos"
-      }
-    ]
-  ],
+  "f611fca39aa67e8f": [["count", "plural", { "one": "segundo", "other": "segundos" }]],
   "ff4ad0fdb7121f7d": "Diminuir o intervalo de verificação dos provedores",
   "87d58280a7c49e0e": "Intervalo de verificação dos provedores em segundos",
   "7c02954ce7ad1812": "Aumentar o intervalo de verificação dos provedores",
@@ -21118,7 +21098,6 @@
   "e63d54d19bfab6c5": [["server"], " removido"],
   "3945df5ce3096fc9": ["Sair de ", ["server"]],
   "ca1bdac0c5379462": ["Verificar ", ["server"], " de novo"],
-  "4f9386d0bebc066a": ["Mais opções de ", ["server"]],
   "68175de4e6df4d1d": ["Remover ", ["server"], "?"],
   "2354a8fa6832f30f": ["Reativar ", ["server"], " para os agentes no T3 Code"],
   "ed16b7112186fcee": "Encontrados nos seus agentes",
@@ -21155,7 +21134,6 @@
   "09699211838572a5": "Precisa de login",
   "4cfc9c05b5b568d7": "Outros servidores",
   "ce3e67b64d87bb9c": "Saindo…",
-  "b8754f7527d78d38": "Os agentes deixam de recebê-lo do T3 Code, e o T3 Code sai da conta nele.",
   "e1c877654d08f0ac": "Os agentes deixam de recebê-lo do T3 Code.",
   "6e033e6754f40bdd": "Ativar",
   "871c4d2ef9412bb1": "Servidores das configurações dos seus agentes. Adicionar um copia para o T3 Code sem alterar os arquivos deles.",
@@ -23366,5 +23344,49 @@
   "8a7fde7c3ead39fc": "Guia de revisão pronto",
   "6d7f7e9d1c304fbf": "O guia de revisão falhou",
   "3c0251c48f1b09b1": "Abrir guia",
-  "f105ebba00bd4f07": "Não foi possível iniciar um guia de revisão"
+  "f105ebba00bd4f07": "Não foi possível iniciar um guia de revisão",
+  "49bebc42afdc9546": "O nome desta pasta termina com um caractere em branco que os caminhos de projeto não podem manter. Renomeie a pasta e selecione-a novamente.",
+  "d5fee41d56b41893": "Trecho do arquivo",
+  "63765670d612e2c0": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " agente ativo"],
+        "other": [["count"], " agentes ativos"]
+      }
+    ]
+  ],
+  "1d693f240f41851d": "Citar",
+  "dcb66ca96253d444": "Citar seleção no editor de mensagens",
+  "d1e9fedec3944e77": "Comentar seleção",
+  "742ebcf8df19d4d8": "Comentar",
+  "f398801cdffd7c63": "Você aprovou",
+  "7a05b13179a956f4": "Sem acesso de escrita, sua aprovação fica visível, mas não conta para as revisões obrigatórias.",
+  "88159ef0732ea254": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " servidor MCP precisa de atenção"],
+        "other": [["count"], " servidores MCP precisam de atenção"]
+      }
+    ]
+  ],
+  "7acaee18e3a7470e": ["É preciso entrar em ", ["provider"]],
+  "30a9a76e5bc07697": ["Falha ao iniciar em ", ["provider"]],
+  "961326a902d7b9df": ["Remover ", ["server"], " do T3 Code"],
+  "84f36e855a325b37": "Os agentes no T3 Code deixarão de carregar este servidor. A configuração original será mantida. Você pode reativá-lo em “Encontrados nos seus agentes”.",
+  "1982fcdabf3508e7": "O T3 Code encerra a sessão, a menos que outra configuração a utilize.",
+  "291741e84bb0c0fd": "Redimensionar imagens anexadas",
+  "0385e3e3daecde0e": "Redimensiona imagens anexadas para no máximo 2000px no lado maior. Desative para manter as dimensões originais até 10 MB; alguns provedores rejeitam imagens grandes em threads longas. Salvo neste dispositivo.",
+  "1665f300c7036112": "Redefinir o redimensionamento de imagens anexadas para o padrão",
+  "299583213d216715": "redimensionar reduzir 2000px original resolução total foto captura envio compositor",
+  "00965e5fc25107db": ["Interromper (", ["shortcut"], ")"],
+  "d01cbbcbbb3545c6": "Mover para cima",
+  "020d18c320e5dd3f": "Mover para baixo",
+  "f706aecb14cff5d5": ["Entrada: ", ["tokens"], ", ", ["cached"], " em cache"],
+  "4dfea773d58f15a8": ["Entrada: ", ["tokens"]],
+  "a9de1f058a7e1f55": ["Saída: ", ["tokens"]],
+  "eaf3beb8101eccd9": "Nenhuma opção selecionada"
 }

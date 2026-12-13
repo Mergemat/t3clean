@@ -95,7 +95,7 @@ export function ReactionBar({
               className={cn(
                 PILL_CLASS,
                 reaction.viewerHasReacted
-                  ? "border-primary/60 bg-primary/10 text-ink-1"
+                  ? "border-primary/60 bg-primary/10 text-ink-1 forced-colors:outline-2 forced-colors:outline-solid forced-colors:-outline-offset-2"
                   : "border-border/70 bg-muted/40 text-ink-2",
                 canReact ? "hover:border-primary/60" : "cursor-default",
               )}
@@ -138,7 +138,8 @@ export function ReactionBar({
                     aria-label={pullRequestReactionName(content, messages)}
                     className={cn(
                       "flex size-6 items-center justify-center rounded-row text-base outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-                      reacted && "bg-primary/10",
+                      reacted &&
+                        "bg-primary/10 forced-colors:outline-2 forced-colors:outline-solid forced-colors:-outline-offset-2",
                     )}
                     onClick={() => {
                       setPickerOpen(false);

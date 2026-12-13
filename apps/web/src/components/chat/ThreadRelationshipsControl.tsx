@@ -101,6 +101,7 @@ import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { toastManager } from "../ui/toast";
 import { Spinner } from "../ui/spinner";
 import { cn } from "~/lib/utils";
+import { textDirection } from "~/textDirection";
 import {
   THREAD_DETAILS_PANEL_CHEVRON_CLASS,
   THREAD_DETAILS_PANEL_ICON_CLASS,
@@ -269,7 +270,9 @@ function relationshipThreadTitle(input: {
 function LineageTooltipContent(props: { readonly title: string; readonly hint: string }) {
   return (
     <>
-      <span className="block font-medium">{props.title}</span>
+      <span className="block font-medium" dir={textDirection(props.title)}>
+        {props.title}
+      </span>
       <span className="block text-ink-2">{props.hint}</span>
     </>
   );
@@ -968,7 +971,12 @@ export function ThreadRelationshipsPanel(props: {
           status={rowStatus}
         />
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-left text-body text-ink-2">{threadTitle}</span>
+          <span
+            className="block truncate text-left text-body text-ink-2"
+            dir={textDirection(threadTitle)}
+          >
+            {threadTitle}
+          </span>
         </span>
         {agent ? null : (
           <ArrowRightIcon className="size-3 shrink-0 text-ink-2 opacity-0 transition-opacity group-hover:opacity-100" />

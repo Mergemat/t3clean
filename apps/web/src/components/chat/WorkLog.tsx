@@ -39,7 +39,7 @@ export function WorkLogBlock({
 export function WorkLogList({ children }: { children: ReactNode }) {
   return (
     <GroupedRows value>
-      <div className="flex min-w-0 flex-col">{children}</div>
+      <div className="flex min-w-0 flex-col ps-4">{children}</div>
     </GroupedRows>
   );
 }
@@ -181,10 +181,10 @@ export function WorkLogDetails({
         kind === "text"
           ? "ms-6 flex max-h-96 flex-col gap-2 overflow-auto px-1 py-1 select-text"
           : kind === "panel"
-            ? "ms-1 mb-2 pb-2"
+            ? "ms-8 mb-2 pb-2"
             : kind === "compact-panel"
-              ? "ms-1"
-              : "ms-1 mt-1",
+              ? "ms-8"
+              : "ms-8 mt-1",
       )}
       onClick={(event) => event.stopPropagation()}
       onPointerDown={(event) => event.stopPropagation()}

@@ -165,6 +165,7 @@ export function CustomModelEditor({
         placeholder={gt({ context: "noun, display name" })`Label`}
         className="min-w-0 flex-1"
         aria-label={gt`Choice label`}
+        dir="auto"
       />
       <label className="flex shrink-0 items-center gap-2 text-meta text-ink-2">
         <Switch
@@ -245,6 +246,7 @@ export function CustomModelEditor({
           placeholder={gt({ context: "noun, display name" })`Label`}
           className="min-w-0 flex-1"
           aria-label={gt`Option label`}
+          dir="auto"
         />
         <Select
           value={descriptor.type}
@@ -321,6 +323,7 @@ export function CustomModelEditor({
         </label>
         <Input
           id={domId("name")}
+          dir="auto"
           size="sm"
           autoFocus
           value={draft.name}

@@ -331,6 +331,7 @@ export function ProviderModelsSection({
       </div>
       {showFilter ? (
         <SearchField
+          dir="auto"
           value={filter}
           onChange={(event) => setFilter(event.target.value)}
           onKeyDown={(event) => {
@@ -500,14 +501,16 @@ const ProviderModelRow = memo(function ProviderModelRow({
       <span className="flex min-w-0 flex-1 items-baseline gap-2">
         {model.name !== model.slug ? (
           <SharedTooltipTrigger
-            render={<span tabIndex={0} className={cn(nameClassName, "truncate")} />}
+            render={<span tabIndex={0} dir="auto" className={cn(nameClassName, "truncate")} />}
             label={<code className="font-mono text-meta">{model.slug}</code>}
             align="start"
           >
             {model.name}
           </SharedTooltipTrigger>
         ) : (
-          <span className={cn(nameClassName, "truncate")}>{model.name}</span>
+          <span dir="auto" className={cn(nameClassName, "truncate")}>
+            {model.name}
+          </span>
         )}
         {model.isCustom ? (
           <span className="shrink-0 text-meta text-ink-2">
