@@ -8,6 +8,7 @@ import { Button } from "../ui/button";
 import {
   THREAD_DETAILS_PANEL_ROW_CLASS,
   THREAD_DETAILS_PANEL_SELECT_ROW_CLASS,
+  THREAD_DETAILS_PANEL_INLINE_CLASS,
   THREAD_DETAILS_PANEL_SPLIT_PRIMARY_CLASS,
   THREAD_DETAILS_PANEL_SPLIT_SECONDARY_CLASS,
   THREAD_DETAILS_PANEL_ICON_ACTION_CLASS,
@@ -20,10 +21,19 @@ import { ChevronDownIcon, ChevronUpIcon } from "lucide-react";
 
 const parts = {
   row: THREAD_DETAILS_PANEL_ROW_CLASS,
+  backgroundAgent:
+    "group/subagent h-6 pointer-coarse:h-8 w-full min-w-0 justify-start gap-2 rounded-chip border-transparent bg-transparent px-2 text-left text-meta font-normal text-ink-2 shadow-none hover:!bg-black/4 data-pressed:!bg-black/4 dark:hover:!bg-white/8 dark:data-pressed:!bg-white/8 data-popup-open:bg-black/4 dark:data-popup-open:bg-white/8",
+  inlinePrimary: cn(
+    THREAD_DETAILS_PANEL_INLINE_CLASS,
+    "flex-1 justify-start hover:text-ink-1 max-sm:h-auto max-sm:min-h-8 max-sm:py-2",
+  ),
+  inlineMeta: cn(THREAD_DETAILS_PANEL_INLINE_CLASS, "w-8 justify-center"),
   title: cn(
     THREAD_DETAILS_PANEL_ROW_CLASS,
     "h-auto min-h-8 items-start pt-2 pb-0 disabled:opacity-100 sm:h-auto [&>svg]:mt-px",
   ),
+  heading: cn(THREAD_DETAILS_PANEL_ROW_CLASS, "border-0 pe-2"),
+  checks: cn(THREAD_DETAILS_PANEL_META_ACTION_CLASS, "ms-6 min-w-0 border-0 ps-2 font-normal"),
   select: THREAD_DETAILS_PANEL_SELECT_ROW_CLASS,
   primary: THREAD_DETAILS_PANEL_SPLIT_PRIMARY_CLASS,
   secondary: THREAD_DETAILS_PANEL_SPLIT_SECONDARY_CLASS,
@@ -65,10 +75,11 @@ export function ThreadDetailsControl({
             "bg-black/4 text-ink-2 hover:text-ink-1 hover:!bg-black/6 data-pressed:!bg-black/6 dark:bg-white/8 dark:hover:!bg-white/12 dark:data-pressed:!bg-white/12",
           tone === "destructive" &&
             "text-destructive hover:text-destructive data-pressed:text-destructive",
-          // Keep the inset focus ring clear of the 20px PR action label.
-          part === "meta" &&
-            (tone === "primary" || tone === "destructive") &&
-            "h-5 focus-visible:ring-1 focus-visible:ring-offset-0",
+          // Keep the inset focus ring clear of the 20px PR labels.
+          (part === "heading" ||
+            part === "checks" ||
+            (part === "meta" && (tone === "primary" || tone === "destructive"))) &&
+            "h-5 focus-visible:ring-1 focus-visible:ring-offset-0 pointer-coarse:h-8",
           part === "meta" &&
             tone === "destructive" &&
             "bg-destructive/10 hover:!bg-destructive/16 data-pressed:!bg-destructive/16 dark:hover:!bg-destructive/16 dark:data-pressed:!bg-destructive/16",

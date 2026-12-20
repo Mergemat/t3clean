@@ -11,6 +11,7 @@ import { createContext, use, useState, type ReactElement } from "react";
 import { useEnvironmentThemeDefinitions } from "../../hooks/useEnvironmentTheme";
 import { readThemeHalvesRaw } from "../../hooks/useTheme";
 import { cn } from "../../lib/utils";
+import { textDirection } from "../../textDirection";
 import {
   getThemeDefinition,
   singleAppearanceOf,
@@ -334,7 +335,8 @@ function ThemeLibraryCard({
                         : gt`Use ${{ label: theme.label }} theme`
                   }
                   aria-pressed={isActive}
-                  className="min-w-0 cursor-pointer truncate rounded-row text-center text-body text-ink-1 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                  className="min-w-0 cursor-pointer truncate rounded-chip text-left text-body font-medium text-ink-1 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
+                  dir={textDirection(variantNavigation?.collectionLabel ?? theme.label)}
                   type="button"
                   onClick={(event) => {
                     event.stopPropagation();

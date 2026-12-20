@@ -14,6 +14,7 @@ import { type ReactNode, useRef, useState } from "react";
 
 import { environmentCatalog } from "~/connection/catalog";
 import { cn } from "~/lib/utils";
+import { textDirection } from "~/textDirection";
 import type { EnvironmentPresentation } from "~/state/environments";
 import type { AddEnvironmentPrefill } from "~/state/linkedThreadView";
 import { peerLinkEnvironment } from "~/state/peerLinks";
@@ -38,7 +39,7 @@ import {
   isLinkEdge,
   linkNeedsAttention,
   linkTroubleRank,
-} from "./environmentsMap.logic";
+} from "@t3tools/client-runtime/environments-map";
 import { peerLinkStatusText, useForgetPeerLink } from "./LinkedEnvironmentsSettings";
 import { savedBackendStatus } from "./SavedEnvironmentRows";
 
@@ -329,7 +330,9 @@ function LinkButton({
         onClick={() => onSelect({ kind: "edge", id: edge.id })}
       >
         <AccessMeter access={edge.link.access} className="text-ink-2" />
-        <span className="truncate font-medium text-ink-1">{label}</span>
+        <span className="truncate font-medium text-ink-1" dir={textDirection(label)}>
+          {label}
+        </span>
         <span className="truncate text-ink-2">{m(accessConfig[edge.link.access].label)}</span>
         <span className="hidden truncate font-mono text-meta text-ink-2 lg:block">
           {edge.link.urls[0]}
@@ -568,7 +571,9 @@ function MemberButton({
       className="grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-x-2 rounded-row px-2 text-left outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset lg:grid-cols-[minmax(0,12rem)_minmax(0,10rem)_minmax(0,1fr)_auto]"
       onClick={() => onSelect({ kind: "node", id: member.id })}
     >
-      <span className="truncate font-medium text-ink-1">{member.label}</span>
+      <span className="truncate font-medium text-ink-1" dir={textDirection(member.label)}>
+        {member.label}
+      </span>
       <span className="truncate text-ink-2">{member.detail}</span>
       <span className="hidden truncate font-mono text-meta text-ink-2 lg:block">
         {member.address}
@@ -743,7 +748,9 @@ function NodeDetails({
     return (
       <div className={SECTION}>
         <div className="flex flex-wrap items-start justify-between gap-2">
-          <Heading detail={gt`Known only through a link`}>{node.label}</Heading>
+          <Heading detail={gt`Known only through a link`}>
+            <span dir={textDirection(node.label)}>{node.label}</span>
+          </Heading>
           <Button
             size="xs"
             variant="outline"

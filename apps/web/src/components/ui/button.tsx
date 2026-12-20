@@ -5,6 +5,9 @@ import type * as React from "react";
 
 import { cn } from "~/lib/utils";
 
+const mediaActionClassName =
+  "[--control-icon-color:currentColor] border-transparent text-white/90 [:hover,[data-pressed]]:bg-white/10 [:hover,[data-pressed]]:text-white focus-visible:ring-white focus-visible:ring-offset-transparent";
+
 const buttonVariants = cva(
   "relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-row border font-medium text-base outline-none transition [&:not([aria-haspopup]):not(:disabled):not([aria-disabled=true])]:will-change-transform [&:active:not([aria-haspopup])]:scale-97 before:pointer-events-none before:absolute before:inset-0 before:rounded-inherit pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-11 pointer-coarse:after:min-w-11 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-64 aria-disabled:cursor-not-allowed aria-disabled:opacity-64 sm:text-body [&_svg:not([class*='text-'])]:text-(--control-icon-color) [&_svg:not([class*='size-'])]:size-4 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0",
   {
@@ -20,6 +23,10 @@ const buttonVariants = cva(
     ],
     variants: {
       size: {
+        "icon-micro": "size-5 [&_svg]:size-3",
+        "icon-sm-pill": "size-8 rounded-full",
+        multiline: "min-h-9 px-4 py-2 whitespace-normal",
+        "xs-multiline": "min-h-6 gap-1 px-2 py-1 text-meta whitespace-normal",
         // shadcn's sizes, one ladder for text and icon buttons: 24, 32, 36, 40 (DESIGN.md).
         xs: "h-6 gap-1 px-2 text-meta sm:text-meta [&_svg:not([class*='size-'])]:size-3",
         sm: "h-8 gap-2 px-3",
@@ -36,6 +43,7 @@ const buttonVariants = cva(
         true: "h-auto whitespace-normal",
       },
       variant: {
+        "media-action": mediaActionClassName,
         default:
           "border-primary bg-primary text-primary-foreground [:hover,[data-pressed]]:bg-primary/90",
         destructive:

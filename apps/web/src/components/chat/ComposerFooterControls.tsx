@@ -15,7 +15,7 @@ import {
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { ComposerControl, ComposerControlIcon } from "./ComposerControl";
 import { focusRequestedPermission, useComposerMenuProps } from "./composerEventScope";
-import { ComposerPrimaryActions } from "./ComposerPrimaryActions";
+import { ComposerPrimaryActions, type ComposerStopHandle } from "./ComposerPrimaryActions";
 import { resolveModelPickerSelectedModel } from "./ModelPickerContent";
 import { ProviderModelPicker } from "./ProviderModelPicker";
 import { resolveRuntimeModeOption } from "./runtimeModeConfig";
@@ -127,6 +127,22 @@ export function ComposerPermissionsSection(props: {
         onValueChange={(value: RuntimeMode) => {
           if (value !== props.runtimeMode) props.onRuntimeModeChange(value);
         }}
+        className="flex rounded-row bg-input/40 p-1"
+        // Menus navigate with Up/Down only; the row reads horizontally, so Left/Right move too.
+        onKeyDown={(event) => {
+          if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+          const items = Array.from(
+            event.currentTarget.querySelectorAll<HTMLElement>('[role="menuitemradio"]'),
+          );
+          const index = items.findIndex(
+            (item) => item === event.currentTarget.ownerDocument.activeElement,
+          );
+          const next = items[index + (event.key === "ArrowRight" ? 1 : -1)];
+          if (index < 0 || !next) return;
+          event.preventDefault();
+          event.stopPropagation();
+          next.focus();
+        }}
       >
         {props.runtimeModeOptions.map((option) => {
           const OptionIcon = option.icon;
@@ -205,6 +221,7 @@ export const ComposerFooterPrimaryActions = memo(function ComposerFooterPrimaryA
   onResume: () => void;
   onPreviousPendingQuestion: () => void;
   onInterrupt: () => void;
+  stopRef: React.Ref<ComposerStopHandle | null>;
   compactBeforeSendTokens: number | null;
   keepFullHistory: boolean;
 }) {
@@ -235,6 +252,7 @@ export const ComposerFooterPrimaryActions = memo(function ComposerFooterPrimaryA
         onResume={props.onResume}
         onPreviousPendingQuestion={props.onPreviousPendingQuestion}
         onInterrupt={props.onInterrupt}
+        stopRef={props.stopRef}
         compactBeforeSendTokens={props.compactBeforeSendTokens}
         keepFullHistory={props.keepFullHistory}
       >

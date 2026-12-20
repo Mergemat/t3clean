@@ -1,4 +1,5 @@
 import type { PullRequestListEntry, PullRequestSummary, ScopedThreadRef } from "@t3tools/contracts";
+import { textDirection } from "~/textDirection";
 import {
   ArrowLeftIcon,
   ChevronRightIcon,
@@ -10,16 +11,14 @@ import {
   UsersIcon,
 } from "lucide-react";
 import { msg, T, useGT, useMessages, Var, select, plural, part } from "gt-react";
-import { useContext, type ReactNode } from "react";
-import { createPortal } from "react-dom";
-import { BarContext, barControlSize } from "../barSize";
-import { WindowHeaderSlotContext } from "../ListPageWindow";
+import type { ReactNode } from "react";
 import {
   sourceControlClients,
   type ChangeRequestTerminology,
 } from "@t3tools/client-runtime/source-control-clients";
 
 import { useOpenLink } from "~/browser/useOpenLink";
+import { useFormattingLocale } from "~/i18n/I18nProvider";
 import { cn } from "~/lib/utils";
 import { RelativeTime } from "~/components/RelativeTime";
 
@@ -57,17 +56,25 @@ const DEFAULT_DETAIL_TABS = [
   { value: "code", label: msg({ context: "pull request tab" })`Code` },
 ] as const;
 
-export function PullRequestListGhost({ rows = 7, caption }: { rows?: number; caption?: string }) {
+export function PullRequestListGhost({
+  rows = 7,
+  caption,
+  ariaLabel,
+}: {
+  rows?: number;
+  caption?: string;
+  ariaLabel?: string;
+}) {
   const gt = useGT();
   return (
-    <div role="status" aria-label={caption ?? gt`Loading pull requests`} className="">
+    <div role="status" aria-label={ariaLabel ?? caption ?? gt`Loading pull requests`} className="">
       {/* Outside the pulse so the explanation stays readable. */}
-      {caption ? <p className="px-2 pb-1 text-meta font-medium text-ink-2">{caption}</p> : null}
+      {caption ? <p className="px-4 pb-1 text-meta font-medium text-ink-2">{caption}</p> : null}
       <div className="motion-safe:animate-skeleton">
         {Array.from({ length: rows }, (_, index) => (
           <div
             key={index}
-            className="grid grid-cols-(--grid-lead-trail) items-center gap-2 rounded-row px-2 py-2"
+            className="grid grid-cols-(--grid-lead-trail) items-center gap-2 rounded-row px-4 py-2"
           >
             <GhostBar className="size-4 rounded-full" />
             <div className="min-w-0 space-y-2">
@@ -111,8 +118,7 @@ export function PullRequestDetailGhost({
   threadRef?: ScopedThreadRef | null | undefined;
 }) {
   const gt = useGT();
-  const frameHeader = useContext(WindowHeaderSlotContext);
-  const controlSize = barControlSize(frameHeader ? "frame" : "panel");
+  const formatCount = new Intl.NumberFormat(useFormattingLocale()).format;
   const resolve = useMessages();
   const openLink = useOpenLink(threadRef);
   const tabs = requestedTabs ?? resolveFilterOptions(DEFAULT_DETAIL_TABS, resolve);
@@ -143,90 +149,6 @@ export function PullRequestDetailGhost({
   const selectedTab =
     tabs.find((item) => item.value === activeTab)?.value ?? tabs[0]?.value ?? "summary";
 
-  const headerRow = (
-    <>
-      <div className={cn("grid h-6 min-w-0 items-center overflow-hidden", !frameHeader && "pl-4")}>
-        <div className="flex min-w-0 items-center gap-1 text-body text-ink-2 sm:text-meta">
-          {onBack ? (
-            <Button
-              size={controlSize.icon}
-              variant="ghost-muted"
-              className="-ml-2"
-              onClick={onBack}
-              aria-label={gt`Back to this thread's pull requests`}
-            >
-              <ArrowLeftIcon aria-hidden className="size-4" />
-            </Button>
-          ) : null}
-          {seed ? (
-            <>
-              <span className="min-w-0 truncate font-medium">{seed.repository}</span>
-              <InlineButton
-                onClick={(event) => void openLink(seed.url, { event }).catch(console.error)}
-                onAuxClick={(event) => {
-                  if (event.button === 1) void openLink(seed.url, { event }).catch(console.error);
-                }}
-                aria-label={gt`Open ${select(
-                  { term: changeRequestTermKind(terminology) },
-                  {
-                    mr: "merge request",
-                    cr: "change request",
-                    other: "pull request",
-                  },
-                )} #${{ number: seed.number }} on host`}
-              >
-                <span className={statePresentation?.toneClassName}>#{seed.number}</span>
-                <ExternalLinkIcon aria-hidden className="size-3" />
-              </InlineButton>
-            </>
-          ) : (
-            <>
-              <GhostBar className="w-24" />
-              <span className="shrink-0 text-meta text-ink-2">#{number ?? "…"}</span>
-            </>
-          )}
-        </div>
-      </div>
-      <div
-        className={cn("flex h-6 shrink-0 items-center justify-end gap-1", !frameHeader && "mr-2")}
-      >
-        {actions ?? <GhostBar className="h-6 w-16 rounded-row" />}
-        <Button
-          size={controlSize.icon}
-          variant="ghost"
-          disabled
-          aria-label={gt`${select(
-            { term: changeRequestTermKind(terminology) },
-            {
-              mr: "Merge request",
-              cr: "Change request",
-              other: "Pull request",
-            },
-          )} actions loading`}
-        >
-          <EllipsisIcon aria-hidden className="size-4" />
-        </Button>
-        {onClose ? (
-          <Button
-            size={controlSize.icon}
-            variant="ghost"
-            aria-label={gt`Collapse ${select(
-              { term: changeRequestTermKind(terminology) },
-              {
-                mr: "merge request",
-                cr: "change request",
-                other: "pull request",
-              },
-            )} panel`}
-            onClick={onClose}
-          >
-            <PanelRightIcon aria-hidden className="size-4" />
-          </Button>
-        ) : null}
-      </div>
-    </>
-  );
-
   return (
     <div
       role="status"
@@ -239,15 +161,88 @@ export function PullRequestDetailGhost({
         },
       )}`}
       className={cn(
-        "flex h-full min-h-0 flex-col overflow-hidden",
+        "flex h-full min-h-0 flex-col overflow-hidden bg-background",
         !seed && "motion-safe:animate-skeleton",
       )}
     >
-      <div className="@container/pr-header grid min-w-0 shrink-0 grid-cols-(--grid-trail) items-start gap-x-2">
-        {/* In the window the crumbs and actions sit in the frame header, as the loaded panel's do. */}
-        {frameHeader
-          ? createPortal(<BarContext value="frame">{headerRow}</BarContext>, frameHeader)
-          : headerRow}
+      <div className="@container/pr-header grid min-w-0 shrink-0 grid-cols-(--grid-trail) items-start gap-x-2 border-b border-border/60">
+        <div className="pl-4 grid h-8 min-w-0 items-center overflow-hidden">
+          <div className="flex min-w-0 items-center gap-1 text-body text-ink-2 sm:text-meta">
+            {onBack ? (
+              <Button
+                size="icon-micro"
+                variant="ghost-muted"
+                className="-ml-2"
+                onClick={onBack}
+                aria-label={gt`Back to this thread's pull requests`}
+              >
+                <ArrowLeftIcon aria-hidden className="size-4" />
+              </Button>
+            ) : null}
+            {seed ? (
+              <>
+                <span className="min-w-0 truncate font-medium">{seed.repository}</span>
+                <InlineButton
+                  onClick={(event) => void openLink(seed.url, { event }).catch(console.error)}
+                  onAuxClick={(event) => {
+                    if (event.button === 1) void openLink(seed.url, { event }).catch(console.error);
+                  }}
+                  aria-label={gt`Open ${select(
+                    { term: changeRequestTermKind(terminology) },
+                    {
+                      mr: "merge request",
+                      cr: "change request",
+                      other: "pull request",
+                    },
+                  )} #${{ number: seed.number }} on host`}
+                >
+                  <span className={statePresentation?.toneClassName}>#{seed.number}</span>
+                  <ExternalLinkIcon aria-hidden className="size-3" />
+                </InlineButton>
+              </>
+            ) : (
+              <>
+                <GhostBar className="w-24" />
+                <span className="shrink-0 text-meta text-ink-2">#{number ?? "…"}</span>
+              </>
+            )}
+          </div>
+        </div>
+        <div className="mr-4 flex h-8 shrink-0 items-center justify-end gap-1">
+          {actions ?? <GhostBar className="h-6 w-16 rounded-row" />}
+          <Button
+            size="icon-xs"
+            variant="ghost"
+            disabled
+            aria-label={gt`${select(
+              { term: changeRequestTermKind(terminology) },
+              {
+                mr: "Merge request",
+                cr: "Change request",
+                other: "Pull request",
+              },
+            )} actions loading`}
+          >
+            <EllipsisIcon aria-hidden className="size-4" />
+          </Button>
+          {onClose ? (
+            <Button
+              size="icon-xs"
+              variant="ghost"
+              aria-label={gt`Collapse ${select(
+                { term: changeRequestTermKind(terminology) },
+                {
+                  mr: "merge request",
+                  cr: "change request",
+                  other: "pull request",
+                },
+              )} panel`}
+              onClick={onClose}
+            >
+              <PanelRightIcon aria-hidden className="size-4" />
+            </Button>
+          ) : null}
+        </div>
 
         <div className="col-span-2 grid grid-rows-(--grid-open)">
           <div className="min-h-0 overflow-hidden">
@@ -255,7 +250,12 @@ export function PullRequestDetailGhost({
               title={
                 <PullRequestDetailTitleRow>
                   {seed ? (
-                    <h1 className="truncate text-base font-semibold leading-snug">{seed.title}</h1>
+                    <h1
+                      className="line-clamp-2 min-w-0 flex-1 wrap-anywhere text-base font-semibold leading-snug"
+                      dir={textDirection(seed.title)}
+                    >
+                      {seed.title}
+                    </h1>
                   ) : (
                     <GhostBar className="h-5 w-4/5 max-w-md" />
                   )}
@@ -362,8 +362,8 @@ export function PullRequestDetailGhost({
                   gt`${plural(
                     { count: changedFiles },
                     {
-                      one: part`${{ formatted: changedFiles.toLocaleString() }} file`,
-                      other: part`${{ formatted: changedFiles.toLocaleString() }} files`,
+                      one: part`${{ formatted: formatCount(changedFiles) }} file`,
+                      other: part`${{ formatted: formatCount(changedFiles) }} files`,
                     },
                   )}`
                 )
@@ -371,6 +371,7 @@ export function PullRequestDetailGhost({
               diffStat={
                 seed ? (
                   <PullRequestDiffStat
+                    formatCount={formatCount}
                     additions={seed.additions ?? 0}
                     deletions={seed.deletions ?? 0}
                     className="shrink-0 font-mono text-meta"
@@ -406,8 +407,8 @@ export function PullRequestDetailGhost({
       >
         <section className="px-4 pt-2 pb-1">
           <div className="space-y-2">
-            <div className="grid min-h-6 min-w-0 grid-cols-(--grid-lead) items-center gap-2 text-meta sm:min-h-6">
-              <span className="flex w-24 items-center gap-2 text-ink-2">
+            <div className="grid min-h-8 min-w-0 grid-cols-[6rem_minmax(0,1fr)] items-center gap-2 text-meta sm:min-h-6">
+              <span className="flex items-center gap-2 text-ink-2">
                 <UsersIcon aria-hidden className="size-4" />
                 <T>Reviewers</T>
               </span>
@@ -418,8 +419,8 @@ export function PullRequestDetailGhost({
                 </Button>
               </span>
             </div>
-            <div className="grid min-h-6 min-w-0 grid-cols-(--grid-lead) items-center gap-2 text-meta sm:min-h-6">
-              <span className="flex w-24 items-center gap-2 text-ink-2">
+            <div className="grid min-h-8 min-w-0 grid-cols-[6rem_minmax(0,1fr)] items-center gap-2 text-meta sm:min-h-6">
+              <span className="flex items-center gap-2 text-ink-2">
                 <TagIcon aria-hidden className="size-4" />
                 <T>Labels</T>
               </span>
@@ -454,8 +455,8 @@ export function PullRequestDetailGhost({
         </section>
 
         <section>
-          <div className="sticky top-0 z-10 flex w-full items-center bg-(--pane-fill) pr-4">
-            <div className="flex min-w-0 flex-1 items-center gap-2 px-4 py-2 text-left text-meta font-medium text-ink-2">
+          <div className="sticky top-0 z-10 flex w-full items-center bg-background pr-4">
+            <div className="flex min-w-0 flex-1 items-center gap-2 px-4 py-4 text-left text-meta font-medium text-ink-2">
               <span>
                 <T>Description</T>
               </span>
@@ -486,7 +487,7 @@ export function PullRequestPeopleGhost({ rows = 4 }: { rows?: number }) {
       className="motion-safe:animate-skeleton space-y-1 p-1"
     >
       {Array.from({ length: rows }, (_, index) => (
-        <div key={index} className="flex h-6 items-center gap-2 rounded-row px-2">
+        <div key={index} className="flex h-8 items-center gap-2 rounded-row px-2">
           <GhostBar className="size-4 rounded-full" />
           <GhostBar className={META_WIDTHS[index % META_WIDTHS.length]} />
         </div>
@@ -535,7 +536,7 @@ export function PullRequestConversationGhost({
           other: "pull request",
         },
       )} conversation`}
-      className="motion-safe:animate-skeleton space-y-2 py-2"
+      className="motion-safe:animate-skeleton space-y-4 py-2"
     >
       {Array.from({ length: rows }, (_, index) => (
         <div key={index} className="flex items-start gap-2">

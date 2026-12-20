@@ -1,4 +1,6 @@
+import { useId } from "react";
 import { SettingsGroup } from "./SettingsGroup";
+import { textDirection } from "../../textDirection";
 import { AuthSettingsWriteScope } from "@t3tools/contracts";
 import { usePrimaryEnvironmentId, usePrimaryEnvironment } from "../../state/environments";
 import { useEnvironmentScope, useEnvironmentsWithScope } from "../../state/session";
@@ -251,8 +253,8 @@ export function SettingsSection({
   children,
   className,
   ...sectionProps
-}: ComponentPropsWithoutRef<"section"> & {
-  title: string;
+}: Omit<ComponentPropsWithoutRef<"section">, "title"> & {
+  title: ReactNode;
   hideTitle?: boolean;
   icon?: ReactNode;
   titleAction?: ReactNode;
@@ -268,7 +270,10 @@ export function SettingsSection({
   const pageLabel = useLocation({
     select: (location) => SETTINGS_SECTION_LABELS[location.pathname as SettingsPath] ?? null,
   });
-  const namedLikePage = pageLabel !== null && m(pageLabel).toLowerCase() === title.toLowerCase();
+  const namedLikePage =
+    typeof title === "string" &&
+    pageLabel !== null &&
+    m(pageLabel).toLowerCase() === title.toLowerCase();
   const titleHidden = hideTitle || namedLikePage;
 
   return (
@@ -299,7 +304,9 @@ export function SettingsSection({
               )}
             >
               {icon}
-              {title}
+              <span dir={typeof title === "string" ? textDirection(title) : undefined}>
+                {title}
+              </span>
             </h2>
             {titleAction}
           </div>
@@ -408,6 +415,7 @@ export function SettingsRow({
 }) {
   const gt = useGT();
   const targetRef = useSettingsSearchTarget<HTMLDivElement>(rowProps.id);
+  const titleId = useId();
   const {
     reason: inertReason,
     unavailable,
@@ -486,6 +494,7 @@ export function SettingsRow({
     inertReason !== undefined && control ? (
       <SettingsInertControl
         reason={inertReason}
+        labelledBy={titleId}
         className="w-full @min-[32rem]/settings-row:w-auto"
       >
         {control}
@@ -675,13 +684,15 @@ export function useSettingsControlLock({
     (managedBy !== undefined
       ? gt`Managed by ${{ organization: managedBy }}.`
       : unavailable
-        ? !canWriteSettings
-          ? lackingPermissionMessage()
-          : context
-            ? gt`Reconnect the selected environment to change this setting.`
-            : PRIMARY_SETTINGS_UNAVAILABLE_MESSAGE
+        ? !(context ? context.connectedEnvironments.length > 0 : primarySettingsAvailable)
+          ? context?.configPending
+            ? gt`Loading…`
+            : context && (context.environments.length > 0 || primarySettingsAvailable)
+              ? gt`Reconnect the selected environment to change this setting.`
+              : PRIMARY_SETTINGS_UNAVAILABLE_MESSAGE
+          : lackingPermissionMessage()
         : environmentWide
-          ? gt`Environment-wide setting. Select an environment to change it.`
+          ? gt`Environment-wide setting. Select All projects to change it.`
           : deviceReadOnly
             ? gt`Saved on this device. Select All projects to change it.`
             : undefined);
@@ -704,10 +715,12 @@ export function useSettingsControlLock({
 /** Makes a locked settings control inert and shows why on hover and keyboard focus. */
 export function SettingsInertControl({
   reason,
+  labelledBy,
   className,
   children,
 }: {
   reason: string;
+  labelledBy?: string;
   className?: string;
   children: ReactNode;
 }) {
@@ -716,6 +729,10 @@ export function SettingsInertControl({
       render={
         <span
           tabIndex={0}
+          role="group"
+          aria-disabled="true"
+          aria-labelledby={labelledBy}
+          aria-description={reason}
           className={cn(
             "flex items-center rounded-row outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
             className,

@@ -8,7 +8,7 @@ import { cn } from "~/lib/utils";
 import { getSourceControlPresentationForKind } from "~/sourceControlPresentation";
 import { SidebarItemCard } from "../sidebar/SidebarItemCard";
 
-import type { EnvironmentPullRequestEntry } from "./pullRequestList.logic";
+import type { EnvironmentPullRequestEntry } from "@t3tools/client-runtime/pull-request-list-merge";
 import { openOnHostLabel, showPullRequestLinkContextMenu } from "./pullRequestLinkContextMenu";
 import { PullRequestRowGlyph } from "./PullRequestListRow";
 import type { PullRequestSpeedActionResult } from "./PullRequestSpeedActions";

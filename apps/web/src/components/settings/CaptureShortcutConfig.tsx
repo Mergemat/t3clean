@@ -151,11 +151,9 @@ export function CaptureShortcutConfig({
           {recorder.input}
         </div>
       ) : null}
-      {recorder.recording ? (
-        <p role="status" className="text-meta text-ink-2">
-          <T>Press your shortcut. Esc cancels.</T>
-        </p>
-      ) : null}
+      <p role="status" className={recorder.recording ? "text-meta text-ink-2" : "sr-only"}>
+        {recorder.recording ? (recorder.hint ?? <T>Press your shortcut. Esc cancels.</T>) : null}
+      </p>
       {result ? (
         <p role="status">
           {result.warning

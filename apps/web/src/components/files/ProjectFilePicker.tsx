@@ -5,6 +5,7 @@ import { useState, type ReactNode } from "react";
 import type { MessageResolver } from "~/i18n/messages";
 
 import { useActiveProjectTarget, type ActiveProjectTarget } from "~/hooks/useActiveProjectTarget";
+import { useDelayedStatus } from "~/hooks/useDelayedStatus";
 import { useTheme } from "~/hooks/useTheme";
 import { useRightPanelStore } from "~/rightPanelStore";
 import { primaryServerKeybindingsAtom } from "~/state/server";
@@ -47,6 +48,12 @@ function HighlightedFuzzyText(props: {
   return <span className="text-ink-2">{parts}</span>;
 }
 
+function getPendingMessage(query: string, resolve: MessageResolver): string {
+  return query.trim().length > 0
+    ? resolve(msg("Searching workspace files…"))
+    : resolve(msg("Indexing workspace files…"));
+}
+
 function getEmptyStateMessage(
   query: string,
   error: string | null,
@@ -54,12 +61,10 @@ function getEmptyStateMessage(
   resolve: MessageResolver,
 ): string {
   if (error) return error;
-  const isSearching = query.trim().length > 0;
-  if (isPending)
-    return isSearching
-      ? resolve(msg("Searching workspace files…"))
-      : resolve(msg("Indexing workspace files…"));
-  return isSearching ? resolve(msg("No matching files.")) : resolve(msg("No files found."));
+  if (isPending) return getPendingMessage(query, resolve);
+  return query.trim().length > 0
+    ? resolve(msg("No matching files."))
+    : resolve(msg("No files found."));
 }
 
 function EmptyProjectFilePicker() {
@@ -122,10 +127,19 @@ function OpenProjectFilePicker(props: ProjectFilePickerProps & { target: ActiveP
     },
   }));
 
+  const hasPendingKeptRows = result.isPending && items.length > 0;
+  const shownPendingKeptRows = useDelayedStatus(
+    "project-file-picker",
+    hasPendingKeptRows ? true : null,
+    150,
+  );
+  const isSearchingKeptRows = hasPendingKeptRows && shownPendingKeptRows !== null;
   // Kept rows never re-trigger the primitive's auto-highlight event, so default to the first row.
-  const activeItemValue = items.some((item) => item.value === highlightedItemValue)
-    ? highlightedItemValue
-    : (items[0]?.value ?? null);
+  const activeItemValue = isSearchingKeptRows
+    ? null
+    : items.some((item) => item.value === highlightedItemValue)
+      ? highlightedItemValue
+      : (items[0]?.value ?? null);
 
   const emptyStateMessage = getEmptyStateMessage(query, result.error, result.isPending, messages);
 

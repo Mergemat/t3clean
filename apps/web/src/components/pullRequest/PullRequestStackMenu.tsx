@@ -6,10 +6,9 @@ import type {
 } from "@t3tools/contracts";
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import { ClockIcon, RefreshCwIcon, TriangleAlertIcon, XIcon } from "lucide-react";
-import { msg, T, useGT, Var, plural, part, select } from "gt-react";
+import { useMessages, msg, T, useGT, Var, plural, part, select } from "gt-react";
 import { useState } from "react";
 
-import { m } from "~/i18n/messages";
 import { useAtomCommand } from "~/state/use-atom-command";
 import { pullRequestEnvironment } from "~/state/pullRequests";
 import { Button } from "../ui/button";
@@ -32,7 +31,6 @@ import { PullRequestGlyph } from "./pullRequestIcons";
 import { mergeHeadPin, readableFailure } from "./pullRequestDetail.logic";
 
 import { changeRequestTermKind } from "./changeRequestTerm";
-import { useBarControlSize } from "../barSize";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
 export function PullRequestStackMenu({
@@ -78,7 +76,7 @@ export function PullRequestStackMenu({
   onSelect?: ((reference: PullRequestRef) => void) | undefined;
   onActed: () => void;
 }) {
-  const controlSize = useBarControlSize();
+  const m = useMessages();
   const gt = useGT();
   const [open, setOpen] = useState(false);
   const [confirmation, setConfirmation] = useState<
@@ -225,7 +223,7 @@ export function PullRequestStackMenu({
               render={
                 <Button
                   variant="ghost"
-                  size={controlSize.text}
+                  size="xs"
                   aria-label={gt`Stack ${{ number: stack.number }}, layer ${{ position }} of ${{ size: stack.layers.length }}`}
                 />
               }
@@ -319,7 +317,7 @@ export function PullRequestStackMenu({
             <span className="inline-flex">
               <Button
                 variant="default"
-                size={controlSize.text}
+                size="xs"
                 disabled={mergeDisabled && !stale}
                 aria-disabled={mergeDisabled || undefined}
                 aria-description={stale ? staleReason : undefined}
@@ -371,7 +369,7 @@ export function PullRequestStackMenu({
           if (!value) setConfirmation(null);
         }}
       >
-        <DialogPopup size="sm">
+        <DialogPopup className="max-w-md">
           <DialogHeader>
             <DialogTitle>
               {confirmation === "merge"
@@ -453,7 +451,7 @@ export function PullRequestStackMenu({
               {confirmationLayers.map((layer) => (
                 <li
                   key={layer.number}
-                  className="flex items-center gap-2 rounded-row bg-muted/50 px-2 py-2"
+                  className="flex items-center gap-2 rounded-row bg-muted/50 px-4 py-2"
                 >
                   <PullRequestStackLayerContent layer={layer} compact />
                 </li>

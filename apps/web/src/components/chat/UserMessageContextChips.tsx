@@ -32,6 +32,7 @@ import {
 } from "./AssistantCitationChip";
 import { Popover, PopoverPopup, PopoverTitle, PopoverTrigger } from "../ui/popover";
 import { cn } from "~/lib/utils";
+import { textDirection } from "~/textDirection";
 import { isFileQuoteReviewComment } from "@t3tools/shared/reviewCommentFormat";
 import { MessageCircleIcon, MousePointerClickIcon, PaintbrushIcon } from "lucide-react";
 import type { ComposerContextId, KnownComposerContextRecord } from "@t3tools/contracts";
@@ -227,6 +228,8 @@ function UserMessagePreviewAnnotationDetails(props: {
   const messages = useMessages();
   const visibleElements = props.record.elements ?? [];
   const targetText = previewAnnotationTargetText(props.record, messages);
+  const pageLabel =
+    props.record.pageTitle?.trim() || props.record.pageUrl || gt`Preview annotation`;
   return (
     <div className="max-w-full overflow-hidden rounded-row border border-border/70 bg-background/70">
       {props.image?.previewUrl ? (
@@ -251,12 +254,18 @@ function UserMessagePreviewAnnotationDetails(props: {
           <T>Screenshot unavailable</T>
         </div>
       )}
-      <div className="min-w-0 px-2 py-2">
-        <div className="text-message-foreground text-meta font-medium">
-          {props.record.pageTitle?.trim() || props.record.pageUrl || gt`Preview annotation`}
+      <div className="min-w-0 px-4 py-2">
+        <div
+          className="text-message-foreground text-meta font-medium"
+          dir={textDirection(pageLabel)}
+        >
+          {pageLabel}
         </div>
         {props.record.comment ? (
-          <div className="mt-1 whitespace-pre-wrap wrap-break-word text-body">
+          <div
+            className="mt-1 whitespace-pre-wrap wrap-break-word text-body"
+            dir={textDirection(props.record.comment)}
+          >
             {props.record.comment}
           </div>
         ) : null}
@@ -312,11 +321,15 @@ function UserMessageElementDetails({
   const sourceLabel = record.source?.fileName
     ? `${record.source.fileName}${record.source.lineNumber === null ? "" : `:${record.source.lineNumber}`}`
     : null;
+  const pageLabel = record.pageTitle?.trim() || record.pageUrl;
   return (
     <div className="max-w-full overflow-hidden rounded-row border border-border/70 bg-background/70">
-      <div className="px-2 pt-2">
-        <div className="truncate text-message-foreground text-meta font-medium">
-          {record.pageTitle?.trim() || record.pageUrl}
+      <div className="border-b border-border/70 px-4 py-2">
+        <div
+          className="truncate text-message-foreground text-meta font-medium"
+          dir={textDirection(pageLabel)}
+        >
+          {pageLabel}
         </div>
         <div className="truncate text-ink-2 text-meta">{record.pageUrl}</div>
       </div>

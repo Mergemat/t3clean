@@ -6,10 +6,9 @@ import { visibleLinkedThreads } from "@t3tools/client-runtime/state/threads";
 import { settlePromise, squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import type { EnvironmentId, PullRequestRef, ScopedThreadRef, ThreadId } from "@t3tools/contracts";
 import { MessageSquareIcon } from "lucide-react";
-import { Select, msg, T, useGT, select, plural, part } from "gt-react";
+import { useMessages, Select, msg, T, useGT, select, plural, part } from "gt-react";
 import { useState } from "react";
 
-import { m } from "~/i18n/messages";
 import { threadPullRequestLinkMode } from "@t3tools/client-runtime/thread-pull-request-compatibility";
 import { usePullRequestLinking } from "~/hooks/usePullRequestLinking";
 
@@ -18,9 +17,9 @@ import { normalizeThreadPullRequestKey } from "@t3tools/client-runtime/thread-pu
 import {
   useAnyEnvironmentHiding,
   useEnvironmentThreadRefs,
-  useServerConfigs,
-  useThreadShell,
+  useQuietThreadShellSelector,
 } from "~/state/entities";
+import { environmentPresentations } from "~/state/presentation";
 import { pullRequestEnvironment } from "~/state/pullRequests";
 import { environmentThreadShells } from "~/state/threads";
 import { useEnvironmentQuery } from "~/state/query";
@@ -34,7 +33,6 @@ import { toastManager } from "../ui/toast";
 import { PullRequestGlyph } from "./pullRequestIcons";
 
 import { changeRequestTermKind } from "./changeRequestTerm";
-import { useBarControlSize } from "../barSize";
 
 interface PullRequestThreadLinksProps {
   environmentId: EnvironmentId;
@@ -46,11 +44,13 @@ interface PullRequestThreadLinksProps {
 }
 
 export function PullRequestThreadLinks(props: PullRequestThreadLinksProps) {
-  const configs = useServerConfigs();
-  if (
-    threadPullRequestLinkMode(configs.get(props.environmentId)?.environment.capabilities) ===
-    "unsupported"
-  ) {
+  const supported = useAtomValue(
+    environmentPresentations.serverConfigsAtom,
+    (configs) =>
+      threadPullRequestLinkMode(configs.get(props.environmentId)?.environment.capabilities) !==
+      "unsupported",
+  );
+  if (!supported) {
     return null;
   }
   return <EnabledPullRequestThreadLinks key={`${props.environmentId}:${props.url}`} {...props} />;
@@ -64,16 +64,20 @@ function EnabledPullRequestThreadLinks({
   display,
   onPickerOpenChange,
 }: PullRequestThreadLinksProps) {
-  const controlSize = useBarControlSize();
+  const m = useMessages();
   const parsedUrl = sourceControlClients.parseChangeRequestUrl(url);
   const parsed = parsedUrl?.link ?? null;
   const term = changeRequestTermKind(
     (parsedUrl?.definition ?? sourceControlClients.get(undefined)).changeRequest,
   );
-  const thread = useThreadShell(threadRef?.environmentId === environmentId ? threadRef : null);
-  const currentThreadRef = thread === null ? null : threadRef;
   const linking = usePullRequestLinking(environmentId);
-  const linkedHere = linking.isLinked(thread, url);
+  const sameEnvThreadRef = threadRef?.environmentId === environmentId ? threadRef : null;
+  const linkState = useQuietThreadShellSelector(sameEnvThreadRef, (shell) => {
+    if (shell === null) return "missing" as const;
+    return linking.isLinked(shell, url) ? ("linked" as const) : ("unlinked" as const);
+  });
+  const currentThreadRef = linkState === "missing" ? null : sameEnvThreadRef;
+  const linkedHere = linkState === "linked";
   const hiddenKeys = useAtomValue(environmentThreadShells.hiddenThreadKeysAtom);
   const hidingAnywhere = useAnyEnvironmentHiding();
   const loadedThreadRefs = useEnvironmentThreadRefs(environmentId);
@@ -167,7 +171,7 @@ function EnabledPullRequestThreadLinks({
         <SharedTooltipTrigger
           render={
             <Button
-              size={controlSize.text}
+              size="xs"
               variant="ghost"
               aria-label={linkedThreadsLabel}
               onClick={() =>
@@ -211,7 +215,7 @@ function EnabledPullRequestThreadLinks({
       ) : null}
       {display === "picker" ? (
         <Dialog open onOpenChange={onPickerOpenChange}>
-          <DialogPopup size="sm" showCloseButton={false}>
+          <DialogPopup className="max-w-md" showCloseButton={false}>
             <DialogTitle className="sr-only">
               <T>
                 Link{" "}

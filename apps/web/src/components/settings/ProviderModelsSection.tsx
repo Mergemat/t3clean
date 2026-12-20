@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { ArrowDownIcon, ArrowUpIcon, PencilIcon, PlusIcon, StarIcon, XIcon } from "lucide-react";
 import { T, useGT } from "gt-react";
 import { memo, useEffect, useRef, useState } from "react";
@@ -109,6 +110,7 @@ export function ProviderModelsSection({
   const addAttemptRef = useRef(0);
   const [filter, setFilter] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const errorId = useId();
   const [editingSlug, setEditingSlug] = useState<string | null>(null);
   const editAttemptRef = useRef(0);
   const listRef = useRef<HTMLDivElement>(null);
@@ -399,6 +401,9 @@ export function ProviderModelsSection({
         <div className="mt-2 flex flex-col gap-2 sm:flex-row">
           <Input
             id={`provider-instance-${instanceId}-custom-model`}
+            aria-label={gt`Model ID`}
+            aria-invalid={error !== null}
+            aria-describedby={error ? errorId : undefined}
             size="sm"
             autoFocus
             readOnly={isSaving}

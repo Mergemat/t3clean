@@ -55,6 +55,7 @@ import { useNowMinute } from "~/hooks/useNowMinute";
 import { useStableCallback } from "~/hooks/useStableCallback";
 import { observeResize } from "~/lib/observeResize";
 import { cn } from "~/lib/utils";
+import { textDirection } from "~/textDirection";
 import {
   type EnvironmentPresentation,
   useEnvironments,
@@ -121,7 +122,7 @@ import {
   worseLinkHealth,
   zoomFleetView,
   nextFleetNode,
-} from "./environmentsMap.logic";
+} from "@t3tools/client-runtime/environments-map";
 import {
   AccessMeter,
   accessLevel,
@@ -136,6 +137,7 @@ import { LinkSeveralEnvironmentsDialog } from "./LinkSeveralEnvironments";
 import { savedBackendStatus } from "./SavedEnvironmentRows";
 import { SettingsSearchTarget } from "./settingsLayout";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import { isPressMove } from "~/lib/pressPointer";
 
 type GT = ReturnType<typeof useGT>;
 type Messages = ReturnType<typeof useMessages>;
@@ -632,6 +634,7 @@ function FleetCanvas({
   const [box, setBox] = useState<FleetRect | null>(null);
   const drag = useRef<{
     readonly pointerId: number;
+    readonly pointerType: string;
     readonly key: string;
     readonly mode: "pan" | "box";
     readonly x: number;
@@ -800,6 +803,7 @@ function FleetCanvas({
     const bounds = event.currentTarget.getBoundingClientRect();
     drag.current = {
       pointerId: event.pointerId,
+      pointerType: event.pointerType,
       key: layoutKey,
       mode: event.shiftKey ? "box" : "pan",
       x: event.clientX,
@@ -819,7 +823,7 @@ function FleetCanvas({
   });
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
     const current = drag.current;
-    if (current === null || current.pointerId !== event.pointerId) return;
+    if (current === null || !isPressMove(current, event)) return;
     // The map was laid out again mid-drag, so the origin belongs to a view that is gone.
     if (current.key !== layoutKey) {
       drag.current = null;
@@ -1284,7 +1288,7 @@ function CodeOnlyNotice({
         <MenuPopup align="end">
           {machines.map((machine) => (
             <MenuItem key={machine.id} onClick={() => onLinkOne(dropped.sourceId, machine.id)}>
-              {machine.label}
+              <span dir={textDirection(machine.label)}>{machine.label}</span>
             </MenuItem>
           ))}
         </MenuPopup>
@@ -1383,6 +1387,7 @@ const FleetScene = memo(function FleetScene({
   const [linkDrag, setLinkDrag] = useState<LinkDrag | null>(null);
   const handleDrag = useRef<{
     readonly pointerId: number;
+    readonly pointerType: string;
     readonly x: number;
     readonly y: number;
     moved: boolean;
@@ -1544,6 +1549,7 @@ const FleetScene = memo(function FleetScene({
       swallowClick.current = false;
       handleDrag.current = {
         pointerId: event.pointerId,
+        pointerType: event.pointerType,
         x: event.clientX,
         y: event.clientY,
         moved: false,
@@ -1552,7 +1558,7 @@ const FleetScene = memo(function FleetScene({
     },
     onPointerMove: (event: PointerEvent<HTMLButtonElement>) => {
       const current = handleDrag.current;
-      if (current === null || current.pointerId !== event.pointerId) return;
+      if (current === null || !isPressMove(current, event)) return;
       if (!current.moved && Math.hypot(event.clientX - current.x, event.clientY - current.y) < 4) {
         return;
       }
@@ -1830,6 +1836,15 @@ const FleetScene = memo(function FleetScene({
           stack.firstLabel === stack.lastLabel
             ? stack.firstLabel
             : `${stack.firstLabel} … ${stack.lastLabel}`;
+        const rangeLabel =
+          stack.firstLabel === stack.lastLabel ? (
+            <span dir={textDirection(stack.firstLabel)}>{stack.firstLabel}</span>
+          ) : (
+            <>
+              <span dir={textDirection(stack.firstLabel)}>{stack.firstLabel}</span> …{" "}
+              <span dir={textDirection(stack.lastLabel)}>{stack.lastLabel}</span>
+            </>
+          );
         const group = stack.group === null ? null : foldGroupLabel(stack.group, gt);
         const [only] = stack.sources;
         const summary =
@@ -1894,7 +1909,7 @@ const FleetScene = memo(function FleetScene({
               <span className="flex min-h-0 min-w-0 flex-1 flex-col justify-center px-2 pr-8">
                 <span className="flex items-center gap-2">
                   <span className="truncate text-meta leading-4 font-semibold text-ink-1">
-                    {group ?? range}
+                    {group ?? rangeLabel}
                   </span>
                   {group === null ? null : (
                     <span className="shrink-0 rounded-full bg-muted px-2 text-meta leading-4 text-ink-2 tabular-nums forced-colors:border">
@@ -1903,7 +1918,9 @@ const FleetScene = memo(function FleetScene({
                   )}
                 </span>
                 {group !== null ? (
-                  <span className="block truncate text-meta leading-4 text-ink-2">{range}</span>
+                  <span className="block truncate text-meta leading-4 text-ink-2">
+                    {rangeLabel}
+                  </span>
                 ) : (
                   <span className="flex items-center gap-2 text-meta leading-4 text-ink-2">
                     {only !== undefined && stack.sources.length === 1 ? (
@@ -2011,7 +2028,9 @@ const FleetScene = memo(function FleetScene({
               )}
             >
               <ClientIcon aria-hidden className="size-4 shrink-0 text-ink-2" />
-              <span className="truncate text-meta font-semibold">{node.label}</span>
+              <span className="truncate text-meta font-semibold" dir={textDirection(node.label)}>
+                {node.label}
+              </span>
             </button>
           );
         }
@@ -2055,6 +2074,7 @@ const FleetScene = memo(function FleetScene({
                     "block truncate",
                     compact ? "text-meta leading-none" : "text-meta leading-4 font-medium",
                   )}
+                  dir={textDirection(node.label)}
                 >
                   {node.label}
                 </span>
@@ -2115,7 +2135,9 @@ const FleetScene = memo(function FleetScene({
                     : "bg-muted-foreground/40",
                 )}
               />
-              <span className="truncate text-meta leading-none">{node.label}</span>
+              <span className="truncate text-meta leading-none" dir={textDirection(node.label)}>
+                {node.label}
+              </span>
             </button>
           );
         }
@@ -2136,7 +2158,10 @@ const FleetScene = memo(function FleetScene({
             >
               <CloudIcon aria-hidden className="size-4 shrink-0 text-ink-2" />
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-meta leading-4 font-semibold text-ink-1">
+                <span
+                  className="block truncate text-meta leading-4 font-semibold text-ink-1"
+                  dir={textDirection(node.label)}
+                >
                   {node.label}
                 </span>
                 <span className="block truncate text-meta leading-4 text-ink-2">{status}</span>
@@ -2201,7 +2226,10 @@ const FleetScene = memo(function FleetScene({
                 />
               </span>
               <span className={cn("min-w-0 flex-1 pr-2", dimmed && "opacity-70")}>
-                <span className="line-clamp-2 text-meta leading-4 font-semibold wrap-anywhere">
+                <span
+                  className="line-clamp-2 text-meta leading-4 font-semibold [overflow-wrap:anywhere]"
+                  dir={textDirection(node.label)}
+                >
                   {node.label}
                 </span>
                 <span

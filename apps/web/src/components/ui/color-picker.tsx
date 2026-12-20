@@ -10,6 +10,7 @@ import {
 
 import type { HsvColor } from "../../lib/color";
 import { cn } from "../../lib/utils";
+import { isPressMove } from "~/lib/pressPointer";
 
 // The hue axis drawn with the same hsl() the thumb uses, so the two always line up.
 const HUE_SPECTRUM = `linear-gradient(to right, ${[0, 60, 120, 180, 240, 300, 360]
@@ -21,35 +22,64 @@ function clamp(value: number) {
 }
 
 function useColorDrag(
-  update: (event: PointerEvent<HTMLDivElement>) => void,
+  update: (x: number, y: number) => void,
   onInteractionEnd?: () => void,
   focusTarget?: RefObject<HTMLElement | null>,
 ) {
   const [isDragging, setIsDragging] = useState(false);
-  const pointerId = useRef<number | null>(null);
+  const thumbRef = useRef<HTMLSpanElement>(null);
+  const drag = useRef<{
+    pointerId: number;
+    pointerType: string;
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+  } | null>(null);
+  const move = (event: PointerEvent<HTMLDivElement>) => {
+    const grip = drag.current;
+    if (!grip || !isPressMove(grip, event)) return;
+    const bounds = event.currentTarget.getBoundingClientRect();
+    const width = bounds.width - grip.width;
+    const height = bounds.height - grip.height;
+    if (width <= 0 || height <= 0) return;
+    update(
+      clamp((event.clientX - bounds.left - grip.x) / width),
+      clamp((event.clientY - bounds.top - grip.y) / height),
+    );
+  };
   const stopDragging = (event: PointerEvent<HTMLDivElement>) => {
-    if (pointerId.current !== event.pointerId) return;
-    pointerId.current = null;
+    if (drag.current?.pointerId !== event.pointerId) return;
+    drag.current = null;
     setIsDragging(false);
     onInteractionEnd?.();
   };
   return {
+    thumbRef,
     thumbTransition: isDragging
       ? undefined
       : "left 80ms linear, top 80ms linear, background-color 80ms linear",
     handlers: {
       onPointerDown(event: PointerEvent<HTMLDivElement>) {
-        if (pointerId.current !== null || event.button !== 0) return;
+        if (drag.current || event.button !== 0) return;
         event.preventDefault();
-        pointerId.current = event.pointerId;
+        // Grabbing the thumb keeps the grab point and uses its travel, not the full gradient.
+        const thumb =
+          event.target === thumbRef.current ? thumbRef.current.getBoundingClientRect() : null;
+        drag.current = {
+          pointerId: event.pointerId,
+          pointerType: event.pointerType,
+          x: thumb ? event.clientX - thumb.left : 0,
+          y: thumb ? event.clientY - thumb.top : 0,
+          width: thumb?.width ?? 0,
+          height: thumb?.height ?? 0,
+        };
         (focusTarget?.current ?? event.currentTarget).focus({ preventScroll: true });
         event.currentTarget.setPointerCapture(event.pointerId);
         setIsDragging(true);
-        update(event);
+        if (!thumb) move(event);
       },
-      onPointerMove(event: PointerEvent<HTMLDivElement>) {
-        if (pointerId.current === event.pointerId) update(event);
-      },
+      onPointerMove: move,
       onPointerUp: stopDragging,
       onPointerCancel: stopDragging,
       onLostPointerCapture: stopDragging,
@@ -76,16 +106,8 @@ export function ColorSaturationValuePlane({
   const gt = useGT();
   const instructionsId = useId();
   const saturationRef = useRef<HTMLInputElement>(null);
-  const { handlers, thumbTransition } = useColorDrag(
-    (event) => {
-      const bounds = event.currentTarget.getBoundingClientRect();
-      if (!bounds.width || !bounds.height) return;
-      onChange({
-        ...value,
-        s: clamp((event.clientX - bounds.left) / bounds.width),
-        v: 1 - clamp((event.clientY - bounds.top) / bounds.height),
-      });
-    },
+  const { handlers, thumbRef, thumbTransition } = useColorDrag(
+    (x, y) => onChange({ ...value, s: x, v: 1 - y }),
     onInteractionEnd,
     saturationRef,
   );
@@ -179,7 +201,8 @@ export function ColorSaturationValuePlane({
         </label>
       ))}
       <span
-        className="pointer-events-none absolute size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white ring-1 ring-black/40"
+        ref={thumbRef}
+        className="absolute size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_0_0_1px_rgb(0_0_0/0.4)]"
         style={{
           left: `calc(${value.s} * (100% - 0.75rem) + 0.375rem)`,
           top: `calc(${1 - value.v} * (100% - 0.75rem) + 0.375rem)`,
@@ -197,11 +220,10 @@ export function ColorHueSlider({
   onInteractionEnd,
   className,
 }: ColorControlProps<number>) {
-  const { handlers, thumbTransition } = useColorDrag((event) => {
-    const bounds = event.currentTarget.getBoundingClientRect();
-    if (!bounds.width) return;
-    onChange(clamp((event.clientX - bounds.left) / bounds.width) * 360);
-  }, onInteractionEnd);
+  const { handlers, thumbRef, thumbTransition } = useColorDrag(
+    (x) => onChange(x * 360),
+    onInteractionEnd,
+  );
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === "Home" || event.key === "End") {
@@ -237,7 +259,8 @@ export function ColorHueSlider({
         style={{ backgroundImage: HUE_SPECTRUM }}
       />
       <span
-        className="pointer-events-none absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white ring-1 ring-black/40"
+        ref={thumbRef}
+        className="absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_0_0_1px_rgb(0_0_0/0.4)]"
         style={{
           left: `calc(${value / 360} * (100% - 1rem) + 0.5rem)`,
           backgroundColor: `hsl(${value} 100% 50%)`,

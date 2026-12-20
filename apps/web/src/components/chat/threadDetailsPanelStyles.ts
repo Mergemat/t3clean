@@ -14,6 +14,8 @@ export const THREAD_DETAILS_PANEL_LABEL_CLASS = "text-box-trim overflow-x-clip o
 
 const THREAD_DETAILS_PANEL_CONTROL_CLASS = `h-8 min-w-0 rounded-row border-0 ${THREAD_DETAILS_PANEL_ROW_CONTENT_CLASS} text-body text-ink-2`;
 
+export const THREAD_DETAILS_PANEL_INLINE_CLASS = `${THREAD_DETAILS_PANEL_CONTROL_CLASS} border-0 px-2 ${THREAD_DETAILS_PANEL_RESTING_BUTTON_SURFACE_CLASS}`;
+
 export const THREAD_DETAILS_PANEL_ROW_CLASS = `${THREAD_DETAILS_PANEL_CONTROL_CLASS} w-full justify-start ${THREAD_DETAILS_PANEL_ROW_SURFACE_CLASS}`;
 
 // A split control is a row and an icon button side by side (DESIGN.md): two shapes with their own
@@ -41,5 +43,13 @@ export const THREAD_DETAILS_PANEL_SPLIT_PRIMARY_CLASS = `${THREAD_DETAILS_PANEL_
 
 export const THREAD_DETAILS_PANEL_SPLIT_SECONDARY_CLASS = `${THREAD_DETAILS_PANEL_CONTROL_CLASS} size-8 justify-center px-0 ${THREAD_DETAILS_PANEL_SPLIT_BUTTON_SURFACE_CLASS}`;
 
-// The halves are separate shapes now, so nothing draws between them.
-export const THREAD_DETAILS_PANEL_SPLIT_SEPARATOR_CLASS = "hidden";
+// The split hairline shows only while the pair is in use, so resting rows read as plain rows.
+export const THREAD_DETAILS_PANEL_SPLIT_SEPARATOR_CLASS =
+  "h-4 w-px shrink-0 bg-transparent group-hover/details-split:bg-border/65 group-has-[[data-popup-open]]/details-split:bg-border/65";
+
+export const BACKGROUND_WORK_TOOLTIP = {
+  side: "top",
+  align: "center",
+  sideOffset: 4,
+  collisionAvoidance: { align: "shift", fallbackAxisSide: "none" },
+} as const;
