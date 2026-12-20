@@ -98,7 +98,7 @@ export function CommandOutputPanel(props: {
         className={cn(
           "overflow-auto text-ink-2",
           props.resizable === "compact" ? "max-h-16 whitespace-pre" : "max-h-80",
-          height !== undefined && "max-h-[60dvh]",
+          height !== undefined && "max-h-(--preview-height)",
         )}
         style={{ height }}
       >

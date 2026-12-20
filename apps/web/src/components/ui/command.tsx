@@ -49,7 +49,7 @@ function CommandDialogBackdrop({ className, ...props }: CommandDialogPrimitive.B
 const COMMAND_POPUP_CLASS = "pointer-events-auto max-h-105 max-w-xl text-ink-1";
 
 const COMMAND_VIEWPORT_CLASS =
-  "pointer-events-none fixed inset-0 z-50 flex flex-col items-center px-4 app-region-no-drag pt-[max(--spacing(4),4vh,calc(var(--command-titlebar-height)+--spacing(2)))] pb-[max(--spacing(4),4vh)] sm:pt-[max(min(25vh,calc(90vh-26.25rem)),10vh,calc(var(--command-titlebar-height)+--spacing(2)))] sm:pb-[10vh]";
+  "pointer-events-none fixed inset-0 z-50 flex flex-col items-center px-4 app-region-no-drag command-viewport-insets";
 
 // Short desktop windows would put the search field under the native window controls.
 function useCommandViewportStyle() {
@@ -278,7 +278,7 @@ function CommandItem({
           "forced-colors:bg-[Highlight]! forced-colors:text-[HighlightText]! forced-colors:forced-color-adjust-none forced-colors:[&_*]:text-[HighlightText]! forced-colors:[&_[data-slot=kbd]]:bg-transparent!",
         active !== undefined &&
           "cursor-pointer hover:bg-transparent hover:text-inherit data-highlighted:bg-transparent data-highlighted:text-inherit data-selected:bg-transparent data-selected:text-inherit [&[data-highlighted][data-selected]]:bg-transparent [&[data-highlighted][data-selected]]:text-inherit",
-        active && "bg-accent! text-accent-foreground! dark:not-forced-colors:bg-foreground/8!",
+        active && "bg-tint-2! text-accent-foreground!",
         className,
       )}
       data-active={active || undefined}

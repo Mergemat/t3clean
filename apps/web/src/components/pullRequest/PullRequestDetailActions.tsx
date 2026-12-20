@@ -48,7 +48,7 @@ import {
 import { useInlineActionConfirm } from "./useInlineActionConfirm";
 
 import type { ChangeRequestTermKind } from "./changeRequestTerm";
-import { useBarControlSize } from "../barSize";
+import { barControlSize } from "../barSize";
 
 export type PerformPullRequestAction = (
   action: PullRequestAction,
@@ -115,7 +115,7 @@ export function PullRequestCheckoutMenu({
   onActingEnvironmentChange: (environmentId: EnvironmentId) => void;
   term: ChangeRequestTermKind;
 }) {
-  const controlSize = useBarControlSize();
+  const controlSize = barControlSize("panel");
   const gt = useGT();
   return (
     <Menu>
@@ -194,7 +194,7 @@ export function PullRequestResolveConflictsButton({
   unavailable: boolean;
   onResolve: () => void;
 }) {
-  const controlSize = useBarControlSize();
+  const controlSize = barControlSize("panel");
   const gt = useGT();
   return (
     <SharedTooltipTrigger
@@ -247,7 +247,7 @@ export function PullRequestPrimaryAction({
   perform: PerformPullRequestAction;
   resolveConflicts: ReactNode;
 }) {
-  const controlSize = useBarControlSize();
+  const controlSize = barControlSize("panel");
   const gt = useGT();
   const inlineConfirm = useInlineActionConfirm(pullRequestKey);
   const actionPending = pendingAction !== null;

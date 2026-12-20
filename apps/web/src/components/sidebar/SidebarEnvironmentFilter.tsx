@@ -45,7 +45,7 @@ export function SidebarEnvironmentFilter(props: {
           id={panelId}
           role="group"
           aria-label={gt`Filter environments`}
-          className="max-h-[min(14rem,calc(var(--available-height)-10rem))] overflow-y-auto"
+          className="max-h-environment-filter overflow-y-auto"
         >
           <label className="flex min-h-8 cursor-pointer items-center gap-2 rounded-chip px-2 py-1 text-base hover:bg-accent sm:min-h-8 sm:text-body">
             <Checkbox

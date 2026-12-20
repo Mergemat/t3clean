@@ -825,17 +825,14 @@ function AnchoredToasts() {
 
           return (
             <Toast.Positioner
-              className="z-100 max-w-[min(--spacing(64),var(--available-width))]"
+              className="z-100 max-w-anchored-toast"
               data-slot="toast-positioner"
               key={toast.id}
               sideOffset={toast.positionerProps?.sideOffset ?? 4}
               toast={toast}
             >
               <Toast.Root
-                className={cn(
-                  "level-float relative overflow-visible text-balance text-popover-foreground text-meta shadow-xl shadow-black/25 transition data-ending-style:scale-98 data-starting-style:scale-98 data-ending-style:opacity-0 data-starting-style:opacity-0",
-                  tooltipStyle ? "rounded-row" : "rounded-row",
-                )}
+                className="rounded-row level-float relative overflow-visible text-balance text-popover-foreground text-meta transition data-ending-style:scale-98 data-starting-style:scale-98 data-ending-style:opacity-0 data-starting-style:opacity-0"
                 data-slot="toast-popup"
                 onKeyDown={toast.transitionStatus === "ending" ? undefined : consumeToastEscape}
                 toast={toast}
@@ -865,7 +862,7 @@ function AnchoredToasts() {
                     </div>
                     <Toast.Content
                       className={cn(
-                        "pointer-events-auto min-h-0 overflow-y-visible pl-4 text-body [overflow-x:clip]",
+                        "pointer-events-auto min-h-0 overflow-y-visible pl-4 text-body overflow-x-clip",
                         stackedActionLayout
                           ? "flex flex-col gap-2 py-3 pr-4"
                           : cn(

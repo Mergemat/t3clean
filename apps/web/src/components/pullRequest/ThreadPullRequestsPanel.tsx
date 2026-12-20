@@ -397,7 +397,7 @@ function LinkRowImpl({
       <span
         className={cn(
           "absolute right-0 bottom-1 flex items-center rounded-r-row bg-background pr-1 pl-4",
-          "[mask-image:linear-gradient(to_right,transparent,black_1rem)]",
+          "mask-r-from-transparent mask-r-to-black mask-r-to-4",
           // Hidden controls would intercept link taps on touch screens.
           "pointer-events-none opacity-0 group-hover/pr-row:pointer-events-auto group-hover/pr-row:opacity-100",
           "has-[[data-popup-open]]:pointer-events-auto has-[[data-popup-open]]:opacity-100",

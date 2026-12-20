@@ -3747,8 +3747,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
             !isContextDrag &&
             !groupOutlines.has(dragState.activeKey) &&
             (dragState.activeSection === "pinned"
-              ? "min-h-[calc(100%+1.5rem)]"
-              : "min-h-[calc(100%+3rem)]"),
+              ? "min-h-(--sidebar-drag-pinned)"
+              : "min-h-(--sidebar-drag-list)"),
         )}
         fixedHeader={
           <SidebarGroup className="z-1">

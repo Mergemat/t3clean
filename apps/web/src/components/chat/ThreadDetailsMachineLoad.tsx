@@ -114,7 +114,7 @@ function DiskTooltip({
         <span className="text-ink-2">{summaryDetail}</span>
       </div>
       {showDiskBreakdown ? (
-        <div className="mt-2 grid grid-cols-[minmax(0,1fr)_auto_auto] items-baseline gap-x-2 border-t border-border/60 pt-2 tabular-nums">
+        <div className="mt-2 grid grid-cols-(--grid-two-actions) items-baseline gap-x-2 border-t border-border/60 pt-2 tabular-nums">
           {storage.disks.map((disk) => (
             <div key={disk.mount} className="col-span-3 grid grid-cols-subgrid items-baseline">
               <span className="flex min-w-0 items-baseline gap-2">
@@ -182,7 +182,7 @@ export function ThreadDetailsMachineLoad({
       showHeading={false}
       data-thread-details-compact-rows
     >
-      <div className="grid grid-cols-[auto_minmax(1.5rem,1fr)_auto] gap-x-2 text-meta">
+      <div className="grid grid-cols-(--grid-load) gap-x-2 text-meta">
         <UsageRow
           label={gt({ context: "machine load row label" })`CPU`}
           fill={snapshot.cpuUtilization === null ? null : percentOf(snapshot.cpuUtilization)}

@@ -2282,7 +2282,7 @@ function ContextCompactionTimelineRow({
           <span className="ml-1 text-ink-2 text-meta tabular-nums">
             <T>
               (<Var>{row.tokenCounts.before}</Var>
-              <ArrowRightIcon aria-hidden="true" className="inline size-3 align-[-0.125em]" />
+              <ArrowRightIcon aria-hidden="true" className="inline size-3 align-middle" />
               <Var>{row.tokenCounts.after}</Var> tokens)
             </T>
           </span>

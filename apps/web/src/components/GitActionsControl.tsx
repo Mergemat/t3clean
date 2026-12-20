@@ -361,7 +361,7 @@ function GitActionProgressButtonContent({
       aria-live="polite"
       className={cn(
         "grid min-w-0 flex-1 items-center",
-        "grid-cols-(--grid-lead-trail) grid-rows-[1.125rem] gap-x-2",
+        "grid-cols-(--grid-lead-trail) min-h-5 gap-x-2",
       )}
       role="status"
     >

@@ -85,9 +85,7 @@ function ChecksBody({
         <ul
           className={cn(
             "grid gap-x-2 gap-y-1 pe-4",
-            hasDetails
-              ? "grid-cols-[auto_minmax(0,1fr)_auto_auto]"
-              : "grid-cols-(--grid-lead-trail)",
+            hasDetails ? "grid-cols-(--grid-lead-two-actions)" : "grid-cols-(--grid-lead-trail)",
           )}
         >
           {visibleChecks.map(

@@ -76,7 +76,7 @@ function HtmlArtifact({
           sandbox="allow-scripts"
           referrerPolicy="no-referrer"
           srcDoc={pullRequestArtifactDocument(html, true)}
-          className="block h-[60dvh] w-full border-0 bg-white"
+          className="block h-(--preview-height) w-full border-0 bg-white"
         />
       ) : (
         <pre className="max-h-80 overflow-auto bg-muted/30 p-4 font-mono text-meta leading-relaxed">

@@ -339,7 +339,7 @@ const RunContextSelector = memo(function RunContextSelector({
       )}
       {badgeWorkspaceMode ? (
         <WorkspaceIcon
-          className="absolute -end-1 -bottom-1 size-3 rounded-chip bg-popover text-ink-2"
+          className="absolute -end-1 -bottom-1 size-3 rounded-chip level-frame text-ink-2"
           strokeWidth={2.5}
           aria-hidden="true"
         />

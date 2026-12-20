@@ -335,7 +335,7 @@ export const ExpandedImageDialog = memo(function ExpandedImageDialog({
           <div className="relative isolate z-10 flex max-h-full max-w-(--media-width) flex-col items-center">
             <div
               className={cn(
-                "mb-2 flex w-full min-w-[min(14rem,var(--media-width))] items-center gap-2 contain-inline-size",
+                "mb-2 flex w-full min-w-media-toolbar items-center gap-2 contain-inline-size",
                 editing && "invisible",
               )}
             >

@@ -198,9 +198,7 @@ function ComboboxPopup({
             // Electron drag hit-testing ignores z-index; items over a drag region would swallow clicks.
             className={cn(
               "flex min-w-0 flex-1 flex-col overflow-hidden text-ink-1 app-region-no-drag",
-              maxHeight === "available"
-                ? "max-h-(--available-height)"
-                : "max-h-[min(var(--available-height),23rem)]",
+              maxHeight === "available" ? "max-h-(--available-height)" : "max-h-combobox",
             )}
             data-slot="combobox-popup"
             {...props}

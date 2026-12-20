@@ -2227,7 +2227,7 @@ const FleetScene = memo(function FleetScene({
               </span>
               <span className={cn("min-w-0 flex-1 pr-2", dimmed && "opacity-70")}>
                 <span
-                  className="line-clamp-2 text-meta leading-4 font-semibold [overflow-wrap:anywhere]"
+                  className="line-clamp-2 text-meta leading-4 font-semibold wrap-anywhere"
                   dir={textDirection(node.label)}
                 >
                   {node.label}

@@ -121,64 +121,66 @@ export function ComposerPermissionsSection(props: {
       <MenuGroupLabel>
         <T>Permissions</T>
       </MenuGroupLabel>
-      <MenuRadioGroup
-        aria-label={gt`Permissions`}
-        value={props.runtimeMode}
-        onValueChange={(value: RuntimeMode) => {
-          if (value !== props.runtimeMode) props.onRuntimeModeChange(value);
-        }}
-        className="flex rounded-row bg-input/40 p-1"
-        // Menus navigate with Up/Down only; the row reads horizontally, so Left/Right move too.
-        onKeyDown={(event) => {
-          if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-          const items = Array.from(
-            event.currentTarget.querySelectorAll<HTMLElement>('[role="menuitemradio"]'),
-          );
-          const index = items.findIndex(
-            (item) => item === event.currentTarget.ownerDocument.activeElement,
-          );
-          const next = items[index + (event.key === "ArrowRight" ? 1 : -1)];
-          if (index < 0 || !next) return;
-          event.preventDefault();
-          event.stopPropagation();
-          next.focus();
-        }}
-      >
-        {props.runtimeModeOptions.map((option) => {
-          const OptionIcon = option.icon;
-          const description = option.disabledReason ?? option.description;
-          return (
-            <Tooltip
-              key={option.mode}
-              // Pointer only: opening on keyboard focus would make Escape close the tooltip
-              // instead of the menu. The row's description reaches screen readers either way.
-              onOpenChange={(open, details) => {
-                if (open && details.reason === "trigger-focus") details.cancel();
-              }}
-            >
-              <TooltipTrigger
-                render={
-                  <MenuRadioItem
-                    value={option.mode}
-                    disabled={option.disabledReason !== undefined}
-                    label={option.label}
-                    aria-describedby={`${descriptionId}-${option.mode}`}
-                    closeOnClick
-                  />
-                }
+      <div className="rounded-row bg-tint-1 p-1">
+        <MenuRadioGroup
+          aria-label={gt`Permissions`}
+          value={props.runtimeMode}
+          onValueChange={(value: RuntimeMode) => {
+            if (value !== props.runtimeMode) props.onRuntimeModeChange(value);
+          }}
+          className="flex"
+          // Menus navigate with Up/Down only; the row reads horizontally, so Left/Right move too.
+          onKeyDown={(event) => {
+            if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+            const items = Array.from(
+              event.currentTarget.querySelectorAll<HTMLElement>('[role="menuitemradio"]'),
+            );
+            const index = items.findIndex(
+              (item) => item === event.currentTarget.ownerDocument.activeElement,
+            );
+            const next = items[index + (event.key === "ArrowRight" ? 1 : -1)];
+            if (index < 0 || !next) return;
+            event.preventDefault();
+            event.stopPropagation();
+            next.focus();
+          }}
+        >
+          {props.runtimeModeOptions.map((option) => {
+            const OptionIcon = option.icon;
+            const description = option.disabledReason ?? option.description;
+            return (
+              <Tooltip
+                key={option.mode}
+                // Pointer only: opening on keyboard focus would make Escape close the tooltip
+                // instead of the menu. The row's description reaches screen readers either way.
+                onOpenChange={(open, details) => {
+                  if (open && details.reason === "trigger-focus") details.cancel();
+                }}
               >
-                <span className="flex min-w-0 items-center gap-2">
-                  <OptionIcon aria-hidden="true" className="size-4 text-ink-2" />
-                  <span className="min-w-0 flex-1 truncate">{option.label}</span>
-                </span>
-              </TooltipTrigger>
-              <TooltipPopup side="right" className="max-w-56">
-                {description}
-              </TooltipPopup>
-            </Tooltip>
-          );
-        })}
-      </MenuRadioGroup>
+                <TooltipTrigger
+                  render={
+                    <MenuRadioItem
+                      value={option.mode}
+                      disabled={option.disabledReason !== undefined}
+                      label={option.label}
+                      aria-describedby={`${descriptionId}-${option.mode}`}
+                      closeOnClick
+                    />
+                  }
+                >
+                  <span className="flex min-w-0 items-center gap-2">
+                    <OptionIcon aria-hidden="true" className="size-4 text-ink-2" />
+                    <span className="min-w-0 flex-1 truncate">{option.label}</span>
+                  </span>
+                </TooltipTrigger>
+                <TooltipPopup side="right" className="max-w-56">
+                  {description}
+                </TooltipPopup>
+              </Tooltip>
+            );
+          })}
+        </MenuRadioGroup>
+      </div>
       {/* Descriptions for screen readers, outside the rows so they don't join the rows' names. */}
       {props.runtimeModeOptions.map((option) => (
         <span key={option.mode} id={`${descriptionId}-${option.mode}`} className="sr-only">

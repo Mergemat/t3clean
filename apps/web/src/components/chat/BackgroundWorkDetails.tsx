@@ -128,7 +128,7 @@ function BackgroundWorkBranchRow({
         className="pointer-events-none absolute start-3 -top-px bottom-0 w-3 text-ink-2 opacity-45"
       >
         {isLast ? null : <span className="absolute inset-y-0 start-0 w-px bg-current" />}
-        <span className="absolute start-0 top-0 h-[calc(50%+1px)] w-full rounded-es-row border-s border-b border-current" />
+        <span className="absolute start-0 top-0 h-(--branch-join-height) w-full rounded-es-row border-s border-b border-current" />
       </span>
       {children}
     </div>

@@ -134,7 +134,7 @@ export function AssistantTimelineRow({ row }: { row: Extract<TimelineRow, { kind
 /** A phone Home Screen widget an agent saved; only the mobile app can place it. */
 export function HomeWidgetTimelineRow() {
   return (
-    <div className="mx-1 flex items-center gap-2 rounded-box border border-border bg-card px-4 py-2 text-body">
+    <div className="mx-1 flex items-center gap-2 rounded-box level-chat px-4 py-2 text-body">
       <LayoutGridIcon className="size-4 shrink-0 text-ink-2" />
       <div className="min-w-0">
         <p className="font-medium">

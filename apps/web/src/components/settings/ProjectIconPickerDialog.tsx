@@ -36,7 +36,7 @@ const DEFAULT_ICON = "folder-code";
 const OPTION_CLASS_NAME =
   "flex size-8 items-center justify-center rounded-row text-ink-2 outline-none hover:bg-accent hover:text-ink-1 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring forced-colors:aria-pressed:outline-2 forced-colors:aria-pressed:outline-solid forced-colors:aria-pressed:-outline-offset-2 forced-colors:focus-visible:outline-2 forced-colors:focus-visible:outline-dashed forced-colors:focus-visible:-outline-offset-2 forced-colors:aria-pressed:focus-visible:outline-4 forced-colors:aria-pressed:focus-visible:outline-double forced-colors:aria-pressed:focus-visible:-outline-offset-4";
 const SELECTED_OPTION_CLASS_NAME = "bg-accent ring-1 ring-inset ring-border";
-const GRID_CLASS_NAME = "grid grid-cols-[repeat(auto-fill,minmax(2.25rem,1fr))]";
+const GRID_CLASS_NAME = "grid grid-cols-(--grid-icons)";
 
 export interface ProjectIconDraft {
   readonly mode: ProjectIconOverride["kind"];

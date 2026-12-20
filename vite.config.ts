@@ -294,6 +294,7 @@ export const lintIgnorePatterns = [
   ".repos",
   ".repos/**",
   "infra/task-cache/vendor/**",
+  "apps/web/src/vendor/**",
   "dist",
   "dist-electron",
   "node_modules",

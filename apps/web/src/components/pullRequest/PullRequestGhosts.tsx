@@ -407,8 +407,8 @@ export function PullRequestDetailGhost({
       >
         <section className="px-4 pt-2 pb-1">
           <div className="space-y-2">
-            <div className="grid min-h-8 min-w-0 grid-cols-[6rem_minmax(0,1fr)] items-center gap-2 text-meta sm:min-h-6">
-              <span className="flex items-center gap-2 text-ink-2">
+            <div className="grid min-h-8 min-w-0 grid-cols-(--grid-lead) items-center gap-2 text-meta sm:min-h-6">
+              <span className="flex w-24 items-center gap-2 text-ink-2">
                 <UsersIcon aria-hidden className="size-4" />
                 <T>Reviewers</T>
               </span>
@@ -419,8 +419,8 @@ export function PullRequestDetailGhost({
                 </Button>
               </span>
             </div>
-            <div className="grid min-h-8 min-w-0 grid-cols-[6rem_minmax(0,1fr)] items-center gap-2 text-meta sm:min-h-6">
-              <span className="flex items-center gap-2 text-ink-2">
+            <div className="grid min-h-8 min-w-0 grid-cols-(--grid-lead) items-center gap-2 text-meta sm:min-h-6">
+              <span className="flex w-24 items-center gap-2 text-ink-2">
                 <TagIcon aria-hidden className="size-4" />
                 <T>Labels</T>
               </span>

@@ -61,7 +61,7 @@ import { PullRequestThreadLinks } from "./PullRequestThreadLinks";
 import { useInlineActionConfirm } from "./useInlineActionConfirm";
 
 import { changeRequestTermKind } from "./changeRequestTerm";
-import { useBarControlSize } from "../barSize";
+import { barControlSize } from "../barSize";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
 /** Everything else the reader can do with the pull request, behind the header's overflow button. */
@@ -165,7 +165,7 @@ export function PullRequestActionsMenu({
   openOnHostText: string;
   copyReference: (value: string, failureTitle: string) => void;
 }) {
-  const controlSize = useBarControlSize();
+  const controlSize = barControlSize("panel");
   const gt = useGT();
   const openLink = useOpenLink(threadRef);
   const resolve = useMessages();

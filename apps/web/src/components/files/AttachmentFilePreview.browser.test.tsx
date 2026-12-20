@@ -1021,7 +1021,7 @@ it("pages a rendered Markdown attachment with Space and Shift+Space instead of t
     typed.push(event.key);
   };
   await using screen = await render(
-    <div data-preview-panel-mode="inline" className="flex h-[400px]">
+    <div data-preview-panel-mode="inline" className="flex h-100">
       <AttachmentFilePreview
         name="long.md"
         mimeType={file.type}

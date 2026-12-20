@@ -195,7 +195,7 @@ function PendingHandoffRequest(props: {
     <section
       data-v2-item-type={item.type}
       aria-label={m(TITLE)}
-      className="flex min-w-0 flex-col rounded-box border border-border/60 bg-card p-1"
+      className="flex min-w-0 flex-col rounded-box level-chat p-1"
     >
       <div className="flex min-h-8 min-w-0 items-center gap-2 px-2 pb-1">
         <MonitorUpIcon aria-hidden className="size-4 shrink-0 text-ink-3" />

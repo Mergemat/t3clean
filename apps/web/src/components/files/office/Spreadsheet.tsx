@@ -872,7 +872,7 @@ function SpreadsheetGrid(props: {
         aria-colcount={lastCell.col + 1}
         aria-activedescendant={`office-cell-${active.row}-${active.col}`}
         // The sheet is white in every theme, so its scrollbars keep the light theme's thumb.
-        className="relative min-h-0 min-w-0 flex-1 select-none overflow-auto bg-white scheme-light outline-none [--app-scrollbar-thumb-hover:rgb(191_191_191)] [--app-scrollbar-thumb:rgb(217_217_217)] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+        className="relative min-h-0 min-w-0 flex-1 select-none overflow-auto bg-white scheme-light outline-none light-scrollbars focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
       >
         <div
           ref={spacer}
@@ -907,7 +907,7 @@ function SpreadsheetGrid(props: {
       {notice ? (
         <div
           role="status"
-          className="absolute inset-x-3 bottom-3 rounded-row bg-background p-2 text-meta text-ink-1 shadow-md"
+          className="absolute inset-x-3 bottom-3 rounded-row level-float p-2 text-meta text-ink-1"
         >
           {notice}
         </div>

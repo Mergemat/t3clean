@@ -103,8 +103,10 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --appearance-contrast-boost: 0%;
   --appearance-contrast-border-boost: 0%;
   --appearance-contrast-target: black;
-  --app-scrollbar-thumb: rgb(217 217 217);
-  --app-scrollbar-thumb-hover: rgb(191 191 191);
+  --light-scrollbar-thumb: rgb(217 217 217);
+  --light-scrollbar-thumb-hover: rgb(191 191 191);
+  --app-scrollbar-thumb: var(--light-scrollbar-thumb);
+  --app-scrollbar-thumb-hover: var(--light-scrollbar-thumb-hover);
   /*
    * Compact UI geometry. Keep these values semantic so sidebar, palette,
    * tooltip, and toolbar controls cannot quietly drift apart.
@@ -377,6 +379,11 @@ html[data-show-grid] .nest-text {
 :root {
   --grid-lead: auto minmax(0, 1fr);
   --grid-trail: minmax(0, 1fr) auto;
+  --grid-lead-two-actions: auto minmax(0, 1fr) auto auto;
+  --grid-load: auto minmax(--spacing(6), 1fr) auto;
+  --grid-meter: auto minmax(--spacing(12), 1fr) auto;
+  --grid-centered: 1fr auto 1fr;
+  --grid-icons: repeat(auto-fill, minmax(--spacing(9), 1fr));
   --grid-two-actions: minmax(0, 1fr) auto auto;
   --grid-tools-actions: 13rem minmax(0, 1fr) max-content max-content;
   --grid-tools: 13rem minmax(0, 1fr) max-content;
@@ -386,6 +393,15 @@ html[data-show-grid] .nest-text {
   --find-bar-width: calc(100% - --spacing(6));
   --banner-width: calc(100% - --spacing(8));
   --annotation-toolbar-width: calc(100vw - --spacing(28));
+  --sidebar-drag-pinned: calc(100% + --spacing(6));
+  --sidebar-drag-list: calc(100% + --spacing(12));
+  --branch-join-height: calc(50% + 1px);
+  --alert-content-basis: min(--spacing(40), calc(100% - --spacing(6)));
+  --usage-button-width: min(--spacing(28), 100%);
+  --secret-name-width: min(55vw, --spacing(56));
+  --half-viewport-height: 50dvh;
+  --preview-height: 60dvh;
+  --html-preview-height: min(86vh, calc(100vh - --spacing(40)));
   --workspace-dialog-height: min(--spacing(144), 80dvh);
   --usage-access-height: min(--spacing(136), 70vh);
   --thread-branch-height: calc(--spacing(4.5) + 1px);
@@ -420,6 +436,11 @@ html[data-show-grid] .nest-text {
   border-end-end-radius: inherit;
 }
 /* CSS properties Tailwind has no utility for, named after the property. */
+@utility light-scrollbars {
+  --app-scrollbar-thumb: var(--light-scrollbar-thumb);
+  --app-scrollbar-thumb-hover: var(--light-scrollbar-thumb-hover);
+}
+
 @utility app-region-no-drag {
   -webkit-app-region: no-drag;
 }
@@ -842,6 +863,53 @@ html[data-show-grid] .nest-text {
   @variant dark {
     background: color-mix(in srgb, var(--background) 64%, transparent);
   }
+}
+
+@utility max-h-combobox {
+  max-height: min(var(--available-height), --spacing(92));
+}
+
+@utility max-h-environment-filter {
+  max-height: min(--spacing(56), calc(var(--available-height) - --spacing(40)));
+}
+
+@utility min-w-media-toolbar {
+  min-width: min(--spacing(56), var(--media-width));
+}
+
+@utility align-work-icon {
+  vertical-align: calc(0.5cap - --spacing(3));
+}
+
+@utility command-viewport-insets {
+  padding-top: max(--spacing(4), 4vh, calc(var(--command-titlebar-height) + --spacing(2)));
+  padding-bottom: max(--spacing(4), 4vh);
+
+  @variant sm {
+    padding-top: max(
+      min(25vh, calc(90vh - --spacing(105))),
+      10vh,
+      calc(var(--command-titlebar-height) + --spacing(2))
+    );
+    padding-bottom: 10vh;
+  }
+}
+
+@utility minimap-top {
+  top: calc(-1 * var(--chat-header-height, 0px));
+}
+
+@utility minimap-bounds {
+  @apply minimap-top;
+  height: calc(100cqh + var(--chat-header-height, 0px));
+  /* Align to the viewport edge even when the scroller's lane insets differ. */
+  left: calc(
+    50% - 50cqw + (var(--chat-lane-inset-end, 0px) - var(--chat-lane-inset-start, 0px)) / 2
+  );
+}
+
+@utility max-w-anchored-toast {
+  max-width: min(--spacing(64), var(--available-width));
 }
 
 @utility max-w-tooltip-path {

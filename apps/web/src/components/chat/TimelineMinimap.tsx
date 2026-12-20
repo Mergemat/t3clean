@@ -142,14 +142,11 @@ export function TimelineMinimap({
   const minimap = (
     <div
       className={cn(
-        "group/minimap pointer-events-none absolute bottom-0 h-[calc(100cqh+var(--chat-header-height,0px))] w-18",
-        // Align to the viewport edge even when the scroller's lane insets differ.
-        "left-[calc(50%-50cqw+(var(--chat-lane-inset-end,0px)-var(--chat-lane-inset-start,0px))/2)]",
+        "group/minimap pointer-events-none absolute bottom-0 minimap-bounds w-18",
         hasPersistentGutter
           ? "opacity-100"
           : "hidden opacity-0 transition-opacity duration-150 hover:opacity-100 focus-within:opacity-100 [@media(pointer:fine)]:block",
       )}
-      style={{ top: "calc(-1 * var(--chat-header-height, 0px))" }}
       data-testid="timeline-minimap"
       data-persistent-gutter={hasPersistentGutter ? "true" : "false"}
     >
@@ -294,7 +291,7 @@ export function TimelineMinimap({
         // Display-only: it overlaps the message column, and the strip keeps tracking beneath it.
         <div
           className={cn(
-            "pointer-events-none absolute bottom-0 left-0 top-[calc(-1*var(--chat-header-height,0px))] z-40 select-none",
+            "pointer-events-none absolute bottom-0 left-0 minimap-top z-40 select-none",
             !hasPersistentGutter && "transition-opacity duration-150 starting:opacity-0",
           )}
         >
@@ -309,7 +306,7 @@ export function TimelineMinimap({
               className="absolute left-8 w-80 -translate-y-1/2"
               style={{ top: `${activeTopPercent}%` }}
             >
-              <span className="level-float block rounded-box p-4 text-left text-popover-foreground shadow-xl shadow-black/25">
+              <span className="level-float block rounded-box p-4 text-left text-popover-foreground">
                 <span className="block max-w-full overflow-hidden text-ellipsis whitespace-nowrap text-body font-medium leading-5">
                   {activeItem.userText ?? <T>User message</T>}
                 </span>

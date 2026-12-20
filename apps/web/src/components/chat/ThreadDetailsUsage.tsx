@@ -166,10 +166,7 @@ export function ThreadDetailsUsage({
         limits?.needsUsageAccess || rows.length === 0 ? true : undefined
       }
     >
-      <div
-        ref={limitsRef}
-        className="grid grid-cols-[auto_minmax(3rem,1fr)_auto] gap-x-2 gap-y-1 text-meta"
-      >
+      <div ref={limitsRef} className="grid grid-cols-(--grid-meter) gap-x-2 gap-y-1 text-meta">
         {limits?.needsUsageAccess && providerInstanceId !== null ? (
           <UsageAccessRow
             environmentId={environmentId}
@@ -523,7 +520,7 @@ function LimitRow({
               ...(account ? [account] : []),
             ].join(". ")}
             className={cn(
-              "relative isolate flex min-h-8 min-w-[min(7rem,100%)] grow items-center justify-between gap-1 rounded-row px-2 py-1 text-ink-2 outline-none hover:text-ink-1 hover:bg-black/4 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring active:bg-black/6 data-popup-open:bg-black/4 dark:hover:bg-white/8 dark:active:bg-white/12 dark:data-popup-open:bg-white/8",
+              "relative isolate flex min-h-8 min-w-(--usage-button-width) grow items-center justify-between gap-1 rounded-row px-2 py-1 text-ink-2 outline-none hover:text-ink-1 hover:bg-black/4 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring active:bg-black/6 data-popup-open:bg-black/4 dark:hover:bg-white/8 dark:active:bg-white/12 dark:data-popup-open:bg-white/8",
               wide ? "basis-full" : "basis-9/20",
             )}
           />

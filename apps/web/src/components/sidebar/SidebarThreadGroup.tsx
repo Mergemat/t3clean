@@ -356,7 +356,7 @@ export function SidebarThreadGroup(props: {
             collapsed && "before:rounded-b-row",
             projectIconTintClassName(props.tint),
           ),
-        dragging && "z-20 rounded-row bg-sidebar shadow-lg",
+        dragging && "z-20 rounded-row level-float",
       )}
       style={{
         transform: props.contextDrag ? undefined : CSS.Translate.toString(transform),

@@ -260,7 +260,7 @@ function OpenContentSearchDialog(props: {
           <div className="py-2">
             {groups.map((group) => (
               <section className="pb-2" key={group.path}>
-                <div className="sticky top-0 z-10 flex h-8 items-center gap-2 bg-popover/95 px-4 text-meta backdrop-blur-sm">
+                <div className="sticky top-0 z-10 flex h-8 items-center gap-2 level-frame px-4 text-meta">
                   <PierreEntryIcon
                     pathValue={group.path}
                     kind="file"

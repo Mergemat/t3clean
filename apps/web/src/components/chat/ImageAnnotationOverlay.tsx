@@ -215,7 +215,8 @@ function ImageTextLabel({ label }: { readonly label: TextLabel }) {
       fontSize={label.size}
       direction={direction}
       textAnchor={direction === "rtl" ? "end" : "start"}
-      className="whitespace-pre [paint-order:stroke]"
+      paintOrder="stroke"
+      className="whitespace-pre"
     >
       {label.text}
     </text>
